@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  orchestrator:
+    build: .
+    container_name: papi-orchestrator
+    restart: unless-stopped
+    ports:
+      - "8000:8000"   # API REST
+      - "8765:8765"   # MCP server (opcional)
+    volumes:
+      # CRÍTICO: socket do Docker pra ele poder criar/gerenciar outros containers
+      - /var/run/docker.sock:/var/run/docker.sock
+      # hot reload em dev (remova em prod)
+      - ./app:/app/app
+    env_file:
+      - .env
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3

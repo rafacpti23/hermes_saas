@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Papi Hermes Agent - Dashboard Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h2 {
+            color: #333;
+            font-size: 18px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card h2::before {
+            content: '🤖';
+            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #555;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            width: auto;
+        }
+
+        .instance-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .instance-item {
+            background: #f9fafb;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .instance-item:hover {
+            border-color: #667eea;
+        }
+
+        .instance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .instance-id {
+            font-weight: 600;
+            color: #333;
+            font-size: 16px;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-running {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-suspended {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-stopped {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .instance-details {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .instance-details div {
+            margin-bottom: 4px;
+        }
+
+        .instance-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .log-area {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: 8px;
+            padding: 16px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .log-entry {
+            margin-bottom: 4px;
+            line-height: 1.5;
+        }
+
+        .log-error {
+            color: #f48771;
+        }
+
+        .log-success {
+            color: #89d185;
+        }
+
+        .log-info {
+            color: #4fc1ff;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+
+        .empty-state::before {
+            content: '📦';
+            display: block;
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .config-info {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 16px;
+        }
+
+        .config-info code {
+            background: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Papi Hermes Agent - Dashboard Demo</h1>
+            <p>Teste completo da API de orquestração de instâncias</p>
+        </div>
+
+        <div class="config-info">
+            <strong>🔧 Configuração:</strong><br>
+            API URL: <code id="apiUrl">http://localhost:8000</code><br>
+            Master Key: <code id="apiKey">sk-orc-***</code> (configurável abaixo)
+        </div>
+
+        <div class="grid">
+            <!-- Config Card -->
+            <div class="card">
+                <h2>⚙️ Configuração da API</h2>
+                <div class="form-group">
+                    <label>API Base URL</label>
+                    <input type="text" id="baseUrl" value="http://localhost:8000" placeholder="http://localhost:8000">
+                </div>
+                <div class="form-group">
+                    <label>Master API Key</label>
+                    <input type="password" id="masterKey" value="sk-orc-troque-isso-por-32-chars-aleatorios" placeholder="sk-orc-...">
+                </div>
+                <button class="btn btn-secondary" onclick="updateConfig()">💾 Salvar Configuração</button>
+            </div>
+
+            <!-- Create Instance Card -->
+            <div class="card">
+                <h2>Criar Nova Instância</h2>
+                <div class="form-group">
+                    <label>Tenant ID</label>
+                    <input type="text" id="tenantId" value="papi-demo-test" placeholder="my-company">
+                </div>
+                <div class="form-group">
+                    <label>Plan</label>
+                    <select id="plan">
+                        <option value="free">Free (1 CPU, 512MB)</option>
+                        <option value="starter">Starter (2 CPU, 1GB)</option>
+                        <option value="pro">Pro (4 CPU, 2GB)</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="createInstance()">
+                    <span id="createBtnText">🚀 Criar Instância</span>
+                </button>
+            </div>
+
+            <!-- Instance List Card -->
+            <div class="card" style="grid-column: 1 / -1;">
+                <h2>📋 Instâncias Ativas</h2>
+                <button class="btn btn-secondary" onclick="loadInstances()" style="margin-bottom: 16px;">
+                    🔄 Atualizar Lista
+                </button>
+                <div id="instanceList" class="instance-list">
+                    <div class="empty-state">
+                        Nenhuma instância encontrada.<br>
+                        <small>Clique em "Criar Nova Instância" para começar.</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Logs Card -->
+            <div class="card" style="grid-column: 1 / -1;">
+                <h2>📝 Log de Operações</h2>
+                <div class="log-area" id="logArea">
+                    <div class="log-entry log-info">→ Aguardando operações...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        let config = {
+            baseUrl: 'http://localhost:8000',
+            masterKey: 'sk-orc-troque-isso-por-32-chars-aleatorios'
+        };
+
+        // Update config from inputs
+        function updateConfig() {
+            config.baseUrl = document.getElementById('baseUrl').value;
+            config.masterKey = document.getElementById('masterKey').value;
+            
+            document.getElementById('apiUrl').textContent = config.baseUrl;
+            document.getElementById('apiKey').textContent = config.masterKey.substring(0, 10) + '***';
+            
+            log('✓ Configuração atualizada', 'success');
+        }
+
+        // Logger
+        function log(message, type = 'info') {
+            const logArea = document.getElementById('logArea');
+            const timestamp = new Date().toLocaleTimeString('pt-BR');
+            const className = `log-${type}`;
+            
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${className}`;
+            entry.textContent = `[${timestamp}] ${message}`;
+            
+            logArea.appendChild(entry);
+            logArea.scrollTop = logArea.scrollHeight;
+        }
+
+        // API Helper
+        async function apiCall(endpoint, method = 'GET', body = null) {
+            const url = `${config.baseUrl}${endpoint}`;
+            const options = {
+                method,
+                headers: {
+                    'Authorization': `Bearer ${config.masterKey}`,
+                    'Content-Type': 'application/json'
+                }
+            };
+
+            if (body) {
+                options.body = JSON.stringify(body);
+            }
+
+            log(`→ ${method} ${endpoint}`, 'info');
+
+            try {
+                const response = await fetch(url, options);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || `HTTP ${response.status}`);
+                }
+
+                log(`✓ ${method} ${endpoint} - Success`, 'success');
+                return data;
+            } catch (error) {
+                log(`✗ ${method} ${endpoint} - ${error.message}`, 'error');
+                throw error;
+            }
+        }
+
+        // Create Instance
+        async function createInstance() {
+            const tenantId = document.getElementById('tenantId').value;
+            const plan = document.getElementById('plan').value;
+
+            if (!tenantId) {
+                log('✗ Tenant ID é obrigatório', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('createBtnText');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="spinner"></span> Criando...';
+
+            try {
+                const result = await apiCall('/v1/instances', 'POST', {
+                    tenant_id: tenantId,
+                    plan: plan
+                });
+
+                log(`✓ Instância criada: ${result.instance_id}`, 'success');
+                log(`  → Container: ${result.container_name}`, 'info');
+                log(`  → Status: ${result.status}`, 'info');
+                log(`  → Port: ${result.port}`, 'info');
+                if (result.omniroute_key_id) {
+                    log(`  → OmniRoute Key: ${result.omniroute_key_id}`, 'info');
+                }
+
+                // Refresh list
+                await loadInstances();
+            } catch (error) {
+                log(`✗ Erro ao criar instância: ${error.message}`, 'error');
+            } finally {
+                btn.innerHTML = originalText;
+            }
+        }
+
+        // Load Instances
+        async function loadInstances() {
+            try {
+                const response = await apiCall('/v1/instances', 'GET');
+                // A API retorna {"instances": [...]}
+                const instances = response.instances || [];
+                renderInstances(instances);
+                log(`✓ ${instances.length} instância(s) carregada(s)`, 'success');
+            } catch (error) {
+                log(`✗ Erro ao carregar instâncias: ${error.message}`, 'error');
+            }
+        }
+
+        // Render Instances
+        function renderInstances(instances) {
+            const container = document.getElementById('instanceList');
+            
+            if (instances.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        Nenhuma instância encontrada.<br>
+                        <small>Clique em "Criar Nova Instância" para começar.</small>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = instances.map(inst => {
+                const statusClass = inst.status === 'running' ? 'status-running' :
+                                  inst.status === 'suspended' ? 'status-suspended' :
+                                  'status-stopped';
+
+                return `
+                    <div class="instance-item">
+                        <div class="instance-header">
+                            <div class="instance-id">${inst.instance_id}</div>
+                            <div class="status-badge ${statusClass}">${inst.status}</div>
+                        </div>
+                        <div class="instance-details">
+                            <div><strong>Container:</strong> ${inst.container_name}</div>
+                            <div><strong>Tenant:</strong> ${inst.tenant_id}</div>
+                            <div><strong>Plan:</strong> ${inst.plan}</div>
+                            <div><strong>API Port:</strong> ${inst.port}</div>
+                            ${inst.omniroute_key_id ? `<div><strong>OmniRoute Key:</strong> ${inst.omniroute_key_id}</div>` : ''}
+                            
+                            <div style="margin-top: 10px; padding: 8px; background: #e2e8f0; border-radius: 4px; border-left: 3px solid #4a5568;">
+                                <div style="margin-bottom: 2px;"><strong>🖥️ Dashboard:</strong> <a href="${inst.dashboard_url}" target="_blank">${inst.dashboard_url}</a></div>
+                                <div style="margin-bottom: 2px;"><strong>👤 User:</strong> <code>${inst.dashboard_user}</code></div>
+                                <div><strong>🔑 Password:</strong> <code>${inst.dashboard_password}</code></div>
+                            </div>
+                            
+                            <div style="margin-top: 8px;"><strong>Criado:</strong> ${new Date(inst.created_at * 1000).toLocaleString('pt-BR')}</div>
+                        </div>
+                        <div class="instance-actions" style="margin-top: 12px;">
+                            <button class="btn btn-small btn-secondary" onclick="getInstanceDetails('${inst.instance_id}')">
+                                📊 Detalhes
+                            </button>
+                            <a class="btn btn-small btn-secondary" href="${inst.dashboard_url}" target="_blank" style="text-decoration: none; display: inline-block;">
+                                🌐 Abrir Dashboard
+                            </a>
+                            ${inst.status === 'running' ? `
+                                <button class="btn btn-small btn-secondary" onclick="suspendInstance('${inst.instance_id}')">
+                                    ⏸️ Suspender
+                                </button>
+                            ` : ''}
+                            ${inst.status === 'suspended' ? `
+                                <button class="btn btn-small btn-secondary" onclick="resumeInstance('${inst.instance_id}')">
+                                    ▶️ Retomar
+                                </button>
+                            ` : ''}
+                            <button class="btn btn-small btn-secondary" onclick="getUsage('${inst.instance_id}')">
+                                📈 Uso
+                            </button>
+                            <button class="btn btn-small btn-danger" onclick="deleteInstance('${inst.instance_id}')">
+                                🗑️ Excluir
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Get Instance Details
+        async function getInstanceDetails(instanceId) {
+            try {
+                const instance = await apiCall(`/v1/instances/${instanceId}`, 'GET');
+                log(`✓ Detalhes de ${instanceId}:`, 'success');
+                log(JSON.stringify(instance, null, 2), 'info');
+            } catch (error) {
+                log(`✗ Erro ao obter detalhes: ${error.message}`, 'error');
+            }
+        }
+
+        // Suspend Instance
+        async function suspendInstance(instanceId) {
+            if (!confirm(`Suspender instância ${instanceId}?`)) return;
+
+            try {
+                await apiCall(`/v1/instances/${instanceId}/suspend`, 'POST');
+                log(`✓ Instância ${instanceId} suspensa`, 'success');
+                await loadInstances();
+            } catch (error) {
+                log(`✗ Erro ao suspender: ${error.message}`, 'error');
+            }
+        }
+
+        // Resume Instance
+        async function resumeInstance(instanceId) {
+            try {
+                await apiCall(`/v1/instances/${instanceId}/resume`, 'POST');
+                log(`✓ Instância ${instanceId} retomada`, 'success');
+                await loadInstances();
+            } catch (error) {
+                log(`✗ Erro ao retomar: ${error.message}`, 'error');
+            }
+        }
+
+        // Get Usage
+        async function getUsage(instanceId) {
+            try {
+                const usage = await apiCall(`/v1/instances/${instanceId}/usage`, 'GET');
+                log(`✓ Uso da instância ${instanceId}:`, 'success');
+                log(`  → Tokens: ${usage.total_tokens || 0}`, 'info');
+                log(`  → Custo: R$ ${(usage.estimated_cost || 0).toFixed(4)}`, 'info');
+                log(`  → Período: ${usage.period_start} até ${usage.period_end}`, 'info');
+            } catch (error) {
+                log(`✗ Erro ao obter uso: ${error.message}`, 'error');
+            }
+        }
+
+        // Delete Instance
+        async function deleteInstance(instanceId) {
+            if (!confirm(`ATENÇÃO: Excluir permanentemente a instância ${instanceId}?`)) return;
+
+            try {
+                await apiCall(`/v1/instances/${instanceId}`, 'DELETE');
+                log(`✓ Instância ${instanceId} excluída`, 'success');
+                await loadInstances();
+            } catch (error) {
+                log(`✗ Erro ao excluir: ${error.message}`, 'error');
+            }
+        }
+
+        // Initialize
+        window.addEventListener('DOMContentLoaded', () => {
+            log('🚀 Dashboard inicializado', 'success');
+            log('📡 Pronto para testar a API', 'info');
+            updateConfig();
+        });
+    </script>
+</body>
+</html>

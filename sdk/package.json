@@ -1,0 +1,19 @@
+{
+  "name": "@papi/hermes-sdk",
+  "version": "0.1.0",
+  "description": "SDK TypeScript para o Papi Hermes Orchestrator",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch"
+  },
+  "keywords": ["papi", "hermes", "agent", "saas", "llm"],
+  "author": "Papi",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.4.0",
+    "@types/node": "^20.10.0"
+  },
+  "dependencies": {}
+}
