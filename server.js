@@ -17,7 +17,7 @@ const server = http.createServer((req, res) => {
   }
 
   // Serve the HTML file
-  const filePath = req.url === '/' ? '/example-frontend.html' : req.url;
+  const filePath = req.url === '/' ? '/index.html' : req.url;
   const fullPath = path.join(__dirname, filePath);
 
   fs.readFile(fullPath, (err, data) => {
@@ -41,7 +41,7 @@ const server = http.createServer((req, res) => {
 
 server.listen(PORT, () => {
   console.log(`\n>> Servidor frontend rodando!`);
-  console.log(`>> URL: http://localhost:${PORT}/example-frontend.html`);
+  console.log(`>> URL: http://localhost:${PORT}/`);
   console.log(`>> API: http://localhost:8000`);
   console.log(`\nPressione Ctrl+C para parar\n`);
 });
