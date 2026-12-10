@@ -104,8 +104,9 @@ Confirmado em `server/cli-pairing.ts` (9.607 bytes) e `server/index.ts`:
 - `openmausbot pair` (ou `docker compose exec omb openmausbot pair`) minta
   um código e imprime: `Pairing code <código> works once, until <hora> ·
   <escopo>` + link + QR (`qrcode-terminal`).
-- **O código é de uso único e tem expiração** (texto "works once, until…";
-  `untilText()` formata "11:22" / "tomorrow 11:22").
+- **O código é de uso único e tem expiração de 10 min** (texto "works once, until…";
+  `untilText()` formata "11:22" / "tomorrow 11:22"; prazo de 10 min segundo
+  docs.openmausbot.com; ex. de código: `RR8Y-BLR6-H939`).
 - O link é `<publicUrl>/pair#code=…` (ex.: `https://<DOMÍNIO>/pair#code=…`).
   O `#code=` é fragmento: o navegador não o envia ao servidor; a página
   `/pair` lê o fragmento em JS.
@@ -553,9 +554,11 @@ Internet / app / celular  │  Go Gateway (por host)     │
 `CGO_ENABLED=0`)**: `go vet` limpo, `gofmt` limpo, **8/8 testes passando**
 (~0,04 s), binário de **~8,9 MB**, **RSS ~7 MB em idle**, `GET /api/health`
 devolvendo `{"app":"openmausbot"}` e pareamento mintando link no formato
-`http://localhost:8080/pair#code=XXXX-XXXX`. O Go foi instalado só para o
-protótipo (baixado em `/tmp`, efêmero); o código-fonte do protótipo está no
-workspace e é o artefato que fica.
+`http://localhost:8080/pair#code=XXXX-XXXX`. O Go foi instalado na VM
+durante o teste (ver `TESTE.md` § Ambiente); ele **não está mais presente
+nesta VM** (verificado na auditoria de 2026-12-10: `/usr/local/go` ausente,
+`go` fora do PATH) — para rodar o protótipo de novo, instale o Go 1.25+
+antes. O código-fonte do protótipo está no workspace e é o artefato que fica.
 
 ---
 

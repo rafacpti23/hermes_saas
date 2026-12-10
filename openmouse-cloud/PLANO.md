@@ -1,11 +1,11 @@
-# Open Mouse Cloud — Plano direto
+# OpenMausBot Cloud — Plano direto
 
 Rafa, dorme tranquilo. Isto é o que fica planejado para fazer, sem Hermes.
 
 ## Decisão
 - **Fora:** Hermes Agent. Nada do `hermes_saas` como produto.
 - **Dentro:** OpenMausBot, a partir do teu fork `rafacpti23/openmausbot` — confirmado que existe, README: "The open-source Grok Bot alternative: your own team of AI bots, in a chat app."
-- **Produto:** Open Mouse Cloud — SaaS, mesma estrutura do Hermes SaaS, só trocando o motor.
+- **Produto:** OpenMausBot Cloud — SaaS, mesma estrutura do Hermes SaaS, só trocando o motor.
 
 ## O que o sistema vai ser
 1. Cliente compra no Papi Cloud → 1 clique → sobe 1 container OpenMausBot só dele.
@@ -15,22 +15,22 @@ Rafa, dorme tranquilo. Isto é o que fica planejado para fazer, sem Hermes.
 
 ## O que vou construir (nesta ordem)
 1. **Orquestrador em Go** — mesma estrutura do `hermes_saas`, mas reescrito em Go (leve, sem dependências pesadas), com **SQLite local** no lugar do Supabase, trocando:
-   - imagem Hermes → imagem/fork OpenMausBot (`ghcr.io/milind-soni/openmausbot:stable`)
-   - sub-key OmniRoute / budget LLM → o que o OpenMausBot precisar (login do engine ou chave de API do workspace, por tenant)
+   - imagem Hermes → imagem oficial do OpenMausBot (`ghcr.io/milind-soni/openmausbot:stable`) — é a imagem do **upstream**, não do fork: o fork `rafacpti23/openmausbot` ainda não publica imagem própria, então nada do fork é usado pelo orquestrador hoje
+   - sub-key OmniRoute / budget LLM → o que o OpenMausBot precisar (login do engine ou chave de API do workspace, por tenant) — **a definir, não implementado**: o orquestrador atual só passa `OMB_LAN`, `OMB_PUBLIC_URL` e `OMB_SERVER_NAME` ao container
    - `agent-{tenant}.papi.api.br` → endpoint por instância, domínio a definir
-2. **Endpoints (REST, com master key)**
+2. **Endpoints (REST, com master key Bearer — o painel usa a mesma API com cookie de sessão)**
    - `POST /v1/instances` — criar instância (tenant, plano) → sobe container → devolve endpoint + URL de pareamento
    - `GET /v1/instances` — listar instâncias
    - `GET /v1/instances/{id}` — detalhe + status + URL de pareamento
    - `POST /v1/instances/{id}/pause` — pausar container
    - `POST /v1/instances/{id}/resume` — retomar container
-   - `DELETE /v1/instances/{id}` — remover instância + volume (com confirmação)
-   - `GET /v1/instances/{id}/usage` — uso, se o OpenMausBot expuser
+   - `DELETE /v1/instances/{id}` — remover instância + volume (a confirmação é no painel; a API remove direto, sem confirmação)
+   - `GET /v1/instances/{id}/usage` — hoje retorna `null` com nota, porque o OpenMausBot não expõe uso por API
    - `GET /health` — saúde do orquestrador
 3. **Painel administrativo (teu)**
    - Ver instâncias subidas, status (rodando / pausada / erro), endpoint, URL de pareamento, plano, data de criação.
    - Ações: pausar, retomar, remover.
-   - Inicialmente: dashboard simples, igual ao demo do Hermes SaaS. Não é o painel do cliente final.
+   - Painel administrativo caprichado (busca/filtro, status claro, URL de pareamento bem visível — ver "Decisões novas" abaixo). Não é o painel do cliente final.
 4. **Teste funcionando**
    - Subir orquestrador local + 1 instância de teste.
    - Provar: criou, pausou, retomou, removeu — e a URL de pareamento apareceu.
@@ -51,6 +51,7 @@ Rafa, dorme tranquilo. Isto é o que fica planejado para fazer, sem Hermes.
 - VPS e onde hospedar.
 - Preço/planos e billing (Asaas ou outro).
 - Suspensão automática por falta de pagamento.
+- Avaliar o PR #1 do `hermes_saas` (contrato HTTP de mensagens por bot com idempotência para o OpenMausBot — ver `~/workspace/hermes-saas/entendimento.md` § 6): não foi incluído no orquestrador novo e ainda não há decisão sobre usar ou não.
 
 ## Fork leve + atualização automática — minha opinião
 **Ideia boa, mas não como reescrita total a cada update.**
@@ -58,8 +59,8 @@ Rafa, dorme tranquilo. Isto é o que fica planejado para fazer, sem Hermes.
 - **Sim, dá para deixar mais leve:** sem reescrever o repo inteiro. O certo é medir primeiro o que pesa (imagem Docker, dependências, build, Electron/desktop, assets) e cortar em camada: imagem multi-stage, só dependências de produção, sem dev/testes/docs no container.
 - **Sim, dá para atualizar automaticamente — com regra:** manter o fork sincronizado com o original via merge/rebase, e as tuas mudanças leves como **uma camada separada** (patches / overlay / Dockerfile próprio), não editando os arquivos do original por dentro.
 - **O que não funciona:** reescrever os arquivos do original e depois puxar update automático — cada update vai dar conflito e quebrar.
-- **Como vou fazer:** sincronização via GitHub Action (ex.: semanal, ou a cada release do original) → aplica os patches → roda teste de fumaça (sobe o container, abre a URL de pareamento) → só atualiza se passar; se falhar, para e avisa, não sobe quebrado.
-- **Passo antes de subir o serviço:** perfilar o fork, listar o que pesa, e decidir o que cortar sem quebrar o pareamento.
+- **Como vou fazer:** sincronização via GitHub Action (ex.: semanal, ou a cada release do original) → aplica os patches → roda teste de fumaça (sobe o container, abre a URL de pareamento) → só atualiza se passar; se falhar, para e avisa, não sobe quebrado. **Status: não iniciado — não existe Action criada.**
+- **Passo antes de subir o serviço:** perfilar o fork, listar o que pesa, e decidir o que cortar sem quebrar o pareamento. **Status: parcialmente feito — a análise em `leveza-openmausbot.md` foi só leitura de código; a medição com instância real (passo 0) ainda não foi feita, porque containers não sobem nesta VM.**
 
 ## Status da construção (2026-12-10, de madrugada)
 - Orquestrador em Go construído em `orchestrator/` (SQLite, login bcrypt, painel admin, API com Bearer). Resultados em `TESTE.md`.

@@ -1,0 +1,1056 @@
+{
+  "components": {
+    "schemas": {
+      "AccessData": {
+        "description": "O que a Papi repassa ao cliente final depois da criação. É o retorno de POST /v1/instances junto com a instância.",
+        "properties": {
+          "container_name": {
+            "example": "omc-a1b2c3d4e5f6a7b8",
+            "type": "string"
+          },
+          "endpoint": {
+            "example": "http://localhost:9100",
+            "type": "string"
+          },
+          "host_port": {
+            "example": 9100,
+            "type": "integer"
+          },
+          "pairing_code": {
+            "example": "RR8Y-BLR6-H939",
+            "type": "string"
+          },
+          "pairing_note": {
+            "type": "string"
+          },
+          "pairing_url": {
+            "example": "http://localhost:9100/pair#code=RR8Y-BLR6-H939",
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "free",
+              "pro",
+              "business"
+            ],
+            "example": "pro",
+            "type": "string"
+          },
+          "tenant": {
+            "example": "cliente-acme",
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint",
+          "host_port",
+          "container_name",
+          "plan",
+          "tenant"
+        ],
+        "type": "object"
+      },
+      "ChangePasswordRequest": {
+        "properties": {
+          "new_password": {
+            "format": "password",
+            "minLength": 8,
+            "type": "string"
+          },
+          "old_password": {
+            "format": "password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "old_password",
+          "new_password"
+        ],
+        "type": "object"
+      },
+      "CreateInstanceRequest": {
+        "properties": {
+          "plan": {
+            "enum": [
+              "free",
+              "pro",
+              "business"
+            ],
+            "example": "pro",
+            "type": "string"
+          },
+          "tenant": {
+            "description": "Só letras minúsculas, números e hífen, de 3 a 41 caracteres.",
+            "example": "cliente-acme",
+            "pattern": "^[a-z0-9][a-z0-9\\-]{2,40}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant",
+          "plan"
+        ],
+        "type": "object"
+      },
+      "Error": {
+        "properties": {
+          "error": {
+            "example": "instância não encontrada",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "docker_available": {
+            "example": true,
+            "type": "boolean"
+          },
+          "image": {
+            "example": "ghcr.io/milind-soni/openmausbot:stable",
+            "type": "string"
+          },
+          "service": {
+            "example": "openmouse-cloud-orchestrator",
+            "type": "string"
+          },
+          "status": {
+            "example": "ok",
+            "type": "string"
+          },
+          "time": {
+            "example": "2026-12-10T05:00:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "omniroute": {
+            "type": "object",
+            "description": "Estado do OmniRoute: base_url, enabled, model, manage_key_configured, shared_key_configured, reachable"
+          }
+        },
+        "required": [
+          "status",
+          "service",
+          "docker_available",
+          "image",
+          "time"
+        ],
+        "type": "object"
+      },
+      "Instance": {
+        "properties": {
+          "container_id": {
+            "description": "Omitido quando vazio.",
+            "example": "abc123def456",
+            "type": "string"
+          },
+          "container_name": {
+            "example": "omc-a1b2c3d4e5f6a7b8",
+            "type": "string"
+          },
+          "created_at": {
+            "example": "2026-12-10T05:00:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "endpoint": {
+            "example": "http://localhost:9100",
+            "type": "string"
+          },
+          "error": {
+            "description": "Mensagem de erro, quando status = error.",
+            "example": "container parado (estado: exited)",
+            "type": "string"
+          },
+          "host_port": {
+            "description": "Porta do host a partir de 9100 (HOST_PORT_START).",
+            "example": 9100,
+            "type": "integer"
+          },
+          "id": {
+            "description": "Hex de 16 caracteres.",
+            "example": "a1b2c3d4e5f6a7b8",
+            "type": "string"
+          },
+          "pairing_code": {
+            "description": "Código de uso único, expira em 10 minutos.",
+            "example": "RR8Y-BLR6-H939",
+            "type": "string"
+          },
+          "pairing_note": {
+            "description": "Orientação de pareamento ou motivo da falha ao gerar.",
+            "example": "Abra este link no app OpenMausBot (＋ → Connect to a server) ou no navegador.",
+            "type": "string"
+          },
+          "pairing_url": {
+            "description": "Omitido até o pareamento ser gerado. Formato: <endpoint>/pair#code=<código>.",
+            "example": "http://localhost:9100/pair#code=RR8Y-BLR6-H939",
+            "type": "string"
+          },
+          "plan": {
+            "enum": [
+              "free",
+              "pro",
+              "business"
+            ],
+            "example": "pro",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "creating",
+              "running",
+              "paused",
+              "error",
+              "deleted"
+            ],
+            "example": "running",
+            "type": "string"
+          },
+          "tenant": {
+            "example": "cliente-acme",
+            "type": "string"
+          },
+          "updated_at": {
+            "example": "2026-12-10T05:02:00Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "provider": {
+            "type": "string",
+            "description": "Provedor de LLM padrão da instância (omniroute)"
+          },
+          "provider_model": {
+            "type": "string",
+            "description": "Modelo padrão no OpenMausBot (auto = roteamento inteligente do OmniRoute)"
+          },
+          "provider_status": {
+            "type": "string",
+            "description": "configured | unconfigured | error"
+          },
+          "provider_note": {
+            "type": "string",
+            "description": "Detalhe do provisionamento do provedor"
+          }
+        },
+        "required": [
+          "id",
+          "tenant",
+          "plan",
+          "status",
+          "container_name",
+          "host_port",
+          "endpoint",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "LoginRequest": {
+        "properties": {
+          "password": {
+            "example": "SUA_SENHA",
+            "format": "password",
+            "type": "string"
+          },
+          "username": {
+            "example": "admin",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "type": "object"
+      },
+      "UsageResponse": {
+        "properties": {
+          "instance_id": {
+            "example": "a1b2c3d4e5f6a7b8",
+            "type": "string"
+          },
+          "note": {
+            "example": "uso por instância ainda não é exposto pelo OpenMausBot via API — ver o ledger de uso dentro do container (/data/.openmausbot).",
+            "type": "string"
+          },
+          "usage": {
+            "description": "Null por enquanto — o OpenMausBot não expõe uso por API pública documentada.",
+            "example": null,
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "instance_id",
+          "usage",
+          "note"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "description": "Master key do orquestrador (env MASTER_KEY). É o que a Papi usa. Header: Authorization: Bearer <MASTER_KEY>.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "sessionCookie": {
+        "description": "Sessão do painel admin, criada por POST /api/login. Válida por 12h. Usada pelo painel; a Papi não usa sessão.",
+        "in": "cookie",
+        "name": "omc_session",
+        "type": "apiKey"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "name": "OpenMausBot Cloud",
+      "url": "https://github.com/rafacpti23/hermes_saas/tree/main/openmouse-cloud"
+    },
+    "description": "API do orquestrador SaaS OpenMausBot Cloud (Go + SQLite). Um container OpenMausBot por tenant. A Papi consome os endpoints /v1/* com a master key (Bearer). O login usuário/senha (/api/*) é só para o painel admin. O uso por instância (GET /v1/instances/{id}/usage) devolve usage: null de propósito — o OpenMausBot não expõe uso por API pública documentada.",
+    "title": "OpenMausBot Cloud — Orchestrator API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.0.3",
+  "paths": {
+    "/api/change-password": {
+      "post": {
+        "description": "Exige sessão do painel (cookie). A master key (Bearer) NÃO autoriza este endpoint — /api/me com Bearer devolve user \"api\" e a troca é recusada com 401. A senha nova precisa ter ao menos 8 caracteres.",
+        "operationId": "changePassword",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "new_password": "SENHA_NOVA",
+                "old_password": "SENHA_ATUAL"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/ChangePasswordRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "senha alterada"
+                },
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "example": "senha alterada",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Senha alterada."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Senha nova com menos de 8 caracteres ou JSON inválido."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Faça login no painel para trocar a senha, ou senha atual incorreta."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Trocar a senha do usuário logado",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/login": {
+      "post": {
+        "description": "Confere usuário/senha contra o hash bcrypt no SQLite e cria uma sessão de 12h, gravando o cookie HttpOnly omc_session. Não usa master key.",
+        "operationId": "login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "password": "SUA_SENHA",
+                "username": "admin"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/LoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "user": "admin"
+                },
+                "schema": {
+                  "properties": {
+                    "user": {
+                      "example": "admin",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Login ok. Resposta JSON + Set-Cookie: omc_session."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "JSON inválido."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Usuário ou senha inválidos."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Não consegui criar a sessão."
+          }
+        },
+        "security": [],
+        "summary": "Login do painel admin",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/logout": {
+      "post": {
+        "description": "Apaga a sessão no banco (se houver cookie) e limpa o cookie omc_session.",
+        "operationId": "logout",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "status": "logged out"
+                },
+                "schema": {
+                  "properties": {
+                    "status": {
+                      "example": "logged out",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Sessão encerrada."
+          }
+        },
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "summary": "Logout do painel admin",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/api/me": {
+      "get": {
+        "description": "Aceita Bearer master key (devolve user \"api\") ou sessão do painel (devolve o nome do usuário).",
+        "operationId": "getMe",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "user": "admin"
+                },
+                "schema": {
+                  "properties": {
+                    "user": {
+                      "example": "admin",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Usuário autenticado."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Não logado."
+          }
+        },
+        "summary": "Quem está autenticado",
+        "tags": [
+          "Auth"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "description": "Devolve status ok, nome do serviço, se o Docker está disponível, a imagem OpenMausBot configurada e a hora atual (RFC 3339 UTC). Não exige autenticação.",
+        "operationId": "getHealth",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "docker_available": true,
+                  "image": "ghcr.io/milind-soni/openmausbot:stable",
+                  "service": "openmouse-cloud-orchestrator",
+                  "status": "ok",
+                  "time": "2026-12-10T05:00:00Z"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Orquestrador no ar."
+          }
+        },
+        "security": [],
+        "summary": "Saúde do orquestrador",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/v1/instances": {
+      "get": {
+        "description": "Lista todas as instâncias, mais recentes primeiro. Antes de responder, confere o estado real de cada container no Docker e atualiza o status no banco.",
+        "operationId": "listInstances",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "count": {
+                      "example": 1,
+                      "type": "integer"
+                    },
+                    "instances": {
+                      "items": {
+                        "$ref": "#/components/schemas/Instance"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "instances",
+                    "count"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Lista de instâncias."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Não autorizado — use Bearer master key ou faça login no painel."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Erro ao ler o banco."
+          }
+        },
+        "summary": "Listar instâncias",
+        "tags": [
+          "Instances"
+        ]
+      },
+      "post": {
+        "description": "Cria a instância, sobe o container OpenMausBot (docker run, imagem ghcr.io/milind-soni/openmausbot:stable), aguarda o harness responder em /api/health por até ~2 minutos e gera o pareamento com `openmausbot pair` dentro do container. A resposta traz `instance` e `access` — o `access` é o que a Papi repassa ao cliente final (endpoint + pairing_url + pairing_code).",
+        "operationId": "createInstance",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "plan": "pro",
+                "tenant": "cliente-acme"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/CreateInstanceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "access": {
+                      "$ref": "#/components/schemas/AccessData"
+                    },
+                    "instance": {
+                      "$ref": "#/components/schemas/Instance"
+                    },
+                    "warning": {
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Container subiu mas o harness não respondeu em /api/health em ~2 minutos. Devolve instance (status error) + access + warning com a mensagem."
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "access": {
+                      "$ref": "#/components/schemas/AccessData"
+                    },
+                    "instance": {
+                      "$ref": "#/components/schemas/Instance"
+                    }
+                  },
+                  "required": [
+                    "instance",
+                    "access"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Instância criada e rodando, com pareamento gerado."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "JSON inválido, tenant inválido (regex ^[a-z0-9][a-z0-9\\-]{2,40}$) ou plano inválido (free | pro | business)."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Não autorizado."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Falha ao subir o container. Devolve instance (status error) + error."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Docker não está disponível nesta máquina."
+          }
+        },
+        "summary": "Criar instância (endpoint principal da Papi)",
+        "tags": [
+          "Instances"
+        ]
+      }
+    },
+    "/v1/instances/{id}": {
+      "delete": {
+        "description": "Remove a instância de verdade: apaga o container (docker rm -f) e o volume de dados (docker volume rm). O registro fica no banco com status \"deleted\". Irreversível.",
+        "operationId": "deleteInstance",
+        "parameters": [
+          {
+            "example": "a1b2c3d4e5f6a7b8",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instance"
+                }
+              }
+            },
+            "description": "A instância, com status deleted."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Não autorizado."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Instância não encontrada."
+          }
+        },
+        "summary": "Remover instância",
+        "tags": [
+          "Instances"
+        ]
+      },
+      "get": {
+        "description": "Devolve a instância, conferindo o estado real do container no Docker na hora.",
+        "operationId": "getInstance",
+        "parameters": [
+          {
+            "example": "a1b2c3d4e5f6a7b8",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instance"
+                }
+              }
+            },
+            "description": "A instância."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Não autorizado."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Instância não encontrada."
+          }
+        },
+        "summary": "Detalhar instância",
+        "tags": [
+          "Instances"
+        ]
+      }
+    },
+    "/v1/instances/{id}/pause": {
+      "post": {
+        "description": "Pausa o container (docker pause). O status passa a \"paused\".",
+        "operationId": "pauseInstance",
+        "parameters": [
+          {
+            "example": "a1b2c3d4e5f6a7b8",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instance"
+                }
+              }
+            },
+            "description": "A instância, com status paused."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Não autorizado."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Instância não encontrada."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Não consegui pausar."
+          }
+        },
+        "summary": "Pausar instância",
+        "tags": [
+          "Instances"
+        ]
+      }
+    },
+    "/v1/instances/{id}/resume": {
+      "post": {
+        "description": "Retoma o container pausado (docker unpause). O status volta a \"running\".",
+        "operationId": "resumeInstance",
+        "parameters": [
+          {
+            "example": "a1b2c3d4e5f6a7b8",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Instance"
+                }
+              }
+            },
+            "description": "A instância, com status running."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Não autorizado."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Instância não encontrada."
+          },
+          "502": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Não consegui retomar."
+          }
+        },
+        "summary": "Retomar instância",
+        "tags": [
+          "Instances"
+        ]
+      }
+    },
+    "/v1/instances/{id}/usage": {
+      "get": {
+        "description": "Hoje devolve usage: null de propósito — o OpenMausBot não expõe uso por API pública documentada e o orquestrador não inventa número. O ledger de uso fica dentro do container, em /data/.openmausbot.",
+        "operationId": "getInstanceUsage",
+        "parameters": [
+          {
+            "example": "a1b2c3d4e5f6a7b8",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "instance_id": "a1b2c3d4e5f6a7b8",
+                  "note": "uso por instância ainda não é exposto pelo OpenMausBot via API — ver o ledger de uso dentro do container (/data/.openmausbot).",
+                  "usage": null
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/UsageResponse"
+                }
+              }
+            },
+            "description": "Uso (null por enquanto) + nota explicativa."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Não autorizado."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "description": "Instância não encontrada."
+          }
+        },
+        "summary": "Uso da instância",
+        "tags": [
+          "Instances"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    },
+    {
+      "sessionCookie": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "Orquestrador local (PORT, padrão 8000). Em produção, trocar pela URL pública do orquestrador.",
+      "url": "http://localhost:8000"
+    }
+  ],
+  "tags": [
+    {
+      "description": "Saúde do orquestrador (público).",
+      "name": "Health"
+    },
+    {
+      "description": "Login/sessão do painel admin (usuário/senha, cookie omc_session).",
+      "name": "Auth"
+    },
+    {
+      "description": "Ciclo de vida das instâncias OpenMausBot — consumido pela Papi com Bearer master key.",
+      "name": "Instances"
+    }
+  ]
+}

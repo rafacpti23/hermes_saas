@@ -159,7 +159,7 @@ Variáveis de build da imagem: `ENGINES`, `CLOUD_HOME_ENGINES`, `AGENT_BROWSER_V
 
 - **Upstream: `milind-soni/OpenMausBot`** (criado 2026-08-11; 31.621 stars, 4.516 forks, 1.518 issues abertas em 2026-12-10; descrição: "Open-source Grok Bot alternative with a virtual machine that bots can use"; topics incluem `electron`, `docker`, `typescript`, `self-hosted`). O site é openmausbot.com e os downloads apontam para as releases do upstream.
 - **Fork: `rafacpti23/openmausbot`** — HEAD `3d05444ccdc2` ("Composio: bots can no longer remove an app's connection (#9286)", Milind Soni, 2026-12-09 17:04 UTC).
-- **Atraso: 2 commits atrás do upstream** em 2026-12-10 ~02:00 -03:
+- **Atraso: 2 commits atrás do upstream** em 2026-12-10 ~02:00 -03 (foto dessa data — o upstream recebe vários commits por dia; conferir de novo antes de usar):
   - Upstream HEAD: `cc4c43608dd5` — "chore(release): bump version to 0.1.201 (#9311)", 2026-12-10 03:16 UTC.
   - Um commit antes: `6edbee7519b5` — "Skills: a Finder-style page for every bot's skills (#9297)", 2026-12-10 03:07 UTC.
   - Ou seja, o fork está no commit `3d05444`, que é o 3º commit mais recente do upstream.
@@ -188,7 +188,7 @@ Por instância é preciso:
   3. **Build-arg `ENGINES`** para embutir os CLIs na imagem (`@anthropic-ai/claude-code @openai/codex`); a imagem publicada **não traz nenhum engine** — eles são instalados/logados depois, via Settings.
 - **Recursos por instância** (números do próprio projeto, docs/self-hosting.md "Running on a container platform"): servidor parado ~1 GB de RAM e ~20 processos/threads; cada bot trabalhando ~700 MB e ~45 processos (contar ~80 por bot trabalhando); cada navegador aberto ~400 MB e ~165 processos. Tabela de referência: 5 bots simultâneos → limite de 1.024 processos e 6 GB; 10 bots → 2.048 e 10 GB; 20 bots → 4.096 e 18 GB. O build da imagem precisa de ~6 GB de RAM. Ou seja: **1 container por tenant é pesado** (~1 GB parado + ~700 MB por bot ativo) — o custo por tenant é o ponto de atenção, não a viabilidade técnica.
 - **Isolamento**: cada tenant tem seu próprio `/data`, seus próprios sockets, seu próprio Caddy; bots de um tenant não veem o outro. Atenção: dentro de um container, os bots rodam sob o usuário `maus` com sandbox bubblewrap (`OMB_BOT_BOX`); o modelo de confiança é "loopback = dono".
-- **Pareamento por tenant**: o usuário final recebe **só a URL de pareamento** (`https://<domínio-do-tenant>/pair#code=…`), gerada por `docker compose exec omb openmausbot pair` (imprime código + link + QR). É exatamente o fluxo que o plano do Open Mouse Cloud previa ("usuário recebe apenas a URL de pareamento"). O link expira/é de uso único por código (não foi verificado prazo de validade — ver "Não encontrado").
+- **Pareamento por tenant**: o usuário final recebe **só a URL de pareamento** (`https://<domínio-do-tenant>/pair#code=…`), gerada por `docker compose exec omb openmausbot pair` (imprime código + link + QR). É exatamente o fluxo que o plano do OpenMausBot Cloud previa ("usuário recebe apenas a URL de pareamento"). O código é de uso único e válido por 10 min (docs.openmausbot.com; ex.: `RR8Y-BLR6-H939`).
 - **Pausar/retomar/excluir por tenant**: `docker compose stop/start/rm` no stack do tenant (+ remover o volume para excluir de vez). O instalador tem `--uninstall` (para e mantém os dados).
 - **Atualizar por tenant**: `git pull && ./update.sh` (fixa a `stable` por digest, com cópia dos dados e rollback se o novo não subir saudável) ou `docker compose pull omb && docker compose up -d`.
 
@@ -215,8 +215,10 @@ Descoberto em docs/self-hosting.md ("Many client workspaces on one server") e em
 
 ## Não foi encontrado / não verificado (sem inventar)
 
+> ✅ Resolvido depois da exploração: a validade do código de pareamento —
+> código de uso único, válido por 10 min (docs.openmausbot.com). Ver § 5.
+
 - **Tamanho total do repo em MB**: não retornado pelas ferramentas MCP de leitura (a busca por `user:rafacpti23 openmausbot` retornou 0 itens; o `get_file_contents` não agrega tamanho).
-- **Validade/expiração do código de pareamento** (`/pair#code=…`): não verificado — os docs dizem que o código é impresso e colado, mas não informam prazo nem se é de uso único (há menção a códigos com `renewal`/`fresh` no fluxo da extensão Chrome, não no `pair` comum).
 - **Limites da edição open-source sem licença** (nº de bots, workspaces, recursos enterprise): mencionados como existentes, mas os limites exatos não foram lidos.
 - **Conteúdo detalhado de `enterprise/server/`** e das regras de licenciamento por tenant: não enumerado (só a existência da pasta e da licença própria).
 - **Preço/custo da imagem ou do Boat**: Boat é pago após trial (README), mas valores não foram consultados.

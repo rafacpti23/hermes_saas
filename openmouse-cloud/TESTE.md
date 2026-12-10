@@ -1,4 +1,10 @@
-# Open Mouse Cloud — Teste (2026-12-10, de madrugada)
+# OpenMausBot Cloud — Teste (2026-12-10, de madrugada)
+
+> Nota de auditoria (2026-12-10): os números abaixo são os do momento do
+> teste. O painel foi editado depois (logo, QR e código de pareamento) e
+> hoje tem 13.493 bytes, não 12.037. O Go também não está mais instalado
+> nesta VM (`/usr/local/go` não existe; `go` fora do PATH) — para rodar de
+> novo, instale o Go 1.23+ antes de seguir o § 7.
 
 > Teste de verdade, sem fingir: o que passou, passou; o que travou, está
 > escrito aqui com o motivo.

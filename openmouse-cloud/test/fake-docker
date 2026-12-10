@@ -7,6 +7,10 @@
 #
 # Comandos suportados: info, run, inspect, pause, unpause, rm, volume rm,
 # exec <nome> openmausbot pair, ps
+#
+# O `run` grava os argumentos completos em $STATE_DIR/<nome>.args — o teste
+# do OmniRoute confere por ali que as variáveis OPENAI_COMPAT_* foram
+# injetadas no container da instância.
 set -u
 STATE_DIR="${FAKE_DOCKER_STATE:-/tmp/fake-docker-state}"
 HARNESS="$(dirname "$0")/fake-harness.py"
@@ -39,6 +43,7 @@ case "$cmd" in
       esac
     done
     if [ -z "$name" ] || [ -z "$port" ]; then echo "fake-docker: faltou --name ou -p" >&2; exit 1; fi
+    printf '%s\n' "$@" > "$STATE_DIR/$name.args"
     nohup python3 "$HARNESS" "$port" > "$STATE_DIR/$name.log" 2>&1 &
     pid=$!
     cid="fake$(date +%s%N | cut -c1-12)"

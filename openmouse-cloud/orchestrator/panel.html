@@ -4,221 +4,846 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OpenMausBot Cloud — Painel Admin</title>
+<link rel="icon" href="https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/build/icon.svg" type="image/svg+xml">
 <style>
-  :root { --bg:#0f172a; --card:#1e293b; --card2:#273449; --text:#f1f5f9; --muted:#94a3b8;
-    --accent:#38bdf8; --green:#22c55e; --yellow:#eab308; --red:#ef4444; --border:#334155; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
-  header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:12px; }
-  header h1 { font-size:20px; margin:0; }
-  header h1 span { color:var(--accent); }
-  .wrap { max-width:1100px; margin:0 auto; padding:24px; }
-  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:20px; }
-  .stats { display:flex; gap:12px; flex-wrap:wrap; }
-  .stat { flex:1; min-width:120px; background:var(--card2); border-radius:10px; padding:14px; }
-  .stat b { font-size:26px; display:block; }
-  .stat span { color:var(--muted); font-size:13px; }
-  input, select, button { font:inherit; }
-  input, select { background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
-  button { background:var(--accent); color:#082f49; border:0; border-radius:8px; padding:10px 16px; font-weight:600; cursor:pointer; }
-  button.ghost { background:transparent; color:var(--text); border:1px solid var(--border); }
-  button.danger { background:var(--red); color:#fff; }
-  button.warn { background:var(--yellow); color:#422006; }
-  button.ok { background:var(--green); color:#052e16; }
-  button:disabled { opacity:.5; cursor:default; }
-  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-  .grow { flex:1; min-width:180px; }
-  .inst { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px 20px; margin-bottom:14px; }
-  .inst h3 { margin:0 0 4px; font-size:17px; }
-  .inst .meta { color:var(--muted); font-size:13px; margin-bottom:10px; }
-  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; text-transform:uppercase; }
-  .badge.running { background:#14532d; color:#86efac; }
-  .badge.paused { background:#422006; color:#fde047; }
-  .badge.error, .badge.deleted { background:#450a0a; color:#fca5a5; }
-  .badge.creating { background:#1e3a5f; color:#7dd3fc; }
-  .pair { background:var(--bg); border:1px dashed var(--accent); border-radius:8px; padding:10px 12px; margin:10px 0; word-break:break-all; font-size:14px; }
-  .pair small { color:var(--muted); display:block; margin-bottom:4px; }
-  .mono { font-family:ui-monospace,Menlo,monospace; font-size:13px; }
-  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
-  #msg { padding:10px 14px; border-radius:8px; margin-bottom:16px; display:none; }
-  #msg.err { display:block; background:#450a0a; color:#fecaca; }
-  #msg.ok { display:block; background:#14532d; color:#bbf7d0; }
-  #login { max-width:380px; margin:80px auto; }
-  #login input { width:100%; margin-bottom:10px; }
-  #login button { width:100%; }
-  .hidden { display:none !important; }
-  .muted { color:var(--muted); font-size:13px; }
+  :root{
+    --bg:#0a0f1c; --bg2:#0d1526; --card:#111c31; --card2:#16233d; --hover:#1a2947;
+    --border:#1f2f4d; --border2:#2a3d63;
+    --text:#e8eefb; --muted:#8fa3c4; --muted2:#64748f;
+    --accent:#38bdf8; --accent-dim:#0e7490; --accent-soft:rgba(56,189,248,.12);
+    --green:#22c55e; --green-soft:rgba(34,197,94,.14);
+    --amber:#f59e0b; --amber-soft:rgba(245,158,11,.14);
+    --red:#ef4444; --red-soft:rgba(239,68,68,.14);
+    --violet:#a78bfa; --violet-soft:rgba(167,139,250,.14);
+    --radius:14px; --radius-sm:9px;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  *{box-sizing:border-box}
+  html{scrollbar-color:#2a3d63 var(--bg)}
+  body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em}
+  .muted{color:var(--muted);font-size:13px;line-height:1.5}
+  .hidden{display:none!important}
+
+  /* ---------- topbar ---------- */
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(10,15,28,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  .topbar-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .brand img{height:38px;width:38px;border-radius:10px;background:#fff;padding:2px;flex:none}
+  .brand .name{font-size:17px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .brand .name span{color:var(--accent)}
+  .brand .sub{font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+  .topbar-right{margin-left:auto;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .health-pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--border);background:var(--card);color:var(--muted);cursor:default}
+  .health-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--muted2)}
+  .health-pill.ok{color:#86efac;border-color:rgba(34,197,94,.4)}
+  .health-pill.ok .dot{background:var(--green);box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+  .health-pill.bad{color:#fca5a5;border-color:rgba(239,68,68,.4)}
+  .health-pill.bad .dot{background:var(--red)}
+  .who{font-size:13px;color:var(--muted)}
+  .who b{color:var(--text)}
+
+  /* ---------- tabs ---------- */
+  .tabs{max-width:1180px;margin:0 auto;padding:0 20px;display:flex;gap:4px;border-bottom:1px solid var(--border)}
+  .tab{background:none;border:0;color:var(--muted);font:inherit;font-size:14px;font-weight:600;padding:13px 16px 11px;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+  .tab:hover{color:var(--text)}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:22px 20px 60px}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px}
+  .stat{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;position:relative;overflow:hidden}
+  .stat::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--muted2)}
+  .stat.total::before{background:var(--accent)}
+  .stat.running::before{background:var(--green)}
+  .stat.paused::before{background:var(--amber)}
+  .stat.creating::before{background:var(--violet)}
+  .stat.error::before{background:var(--red)}
+  .stat b{font-size:28px;line-height:1.1;display:block;letter-spacing:-.02em}
+  .stat span{color:var(--muted);font-size:12.5px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+  .stat small{display:block;color:var(--muted2);font-size:11.5px;margin-top:4px}
+
+  /* ---------- cards / forms ---------- */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:20px}
+  .card h2,.card h3{margin:0 0 4px;font-size:16px;letter-spacing:-.01em}
+  .card .desc{color:var(--muted);font-size:13px;margin:0 0 16px;line-height:1.55}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .grow{flex:1;min-width:180px}
+  label{font-size:12.5px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px}
+  input,select,textarea{font:inherit;background:var(--bg);color:var(--text);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:10px 12px;width:100%}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-dim);border-color:var(--accent)}
+  input::placeholder{color:var(--muted2)}
+  .field{min-width:0}
+  .hint{font-size:12px;color:var(--muted2);margin-top:6px;line-height:1.5}
+
+  button{font:inherit;background:var(--accent);color:#082f49;border:0;border-radius:var(--radius-sm);padding:10px 18px;font-weight:700;cursor:pointer;transition:filter .15s,transform .05s}
+  button:hover{filter:brightness(1.1)}
+  button:active{transform:translateY(1px)}
+  button:disabled{opacity:.55;cursor:default;filter:none;transform:none}
+  button.ghost{background:transparent;color:var(--text);border:1px solid var(--border2);font-weight:600}
+  button.ghost:hover{background:var(--hover);filter:none}
+  button.danger{background:var(--red);color:#fff}
+  button.warn{background:var(--amber);color:#422006}
+  button.ok{background:var(--green);color:#052e16}
+  button.sm{padding:7px 12px;font-size:13px}
+  .btn-icon{padding:7px 10px;font-size:13px}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+  .toolbar .search{flex:1;min-width:220px;position:relative}
+  .toolbar .search input{padding-left:36px}
+  .toolbar .search::before{content:"⌕";position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted2);font-size:17px;pointer-events:none}
+  .toolbar select{width:auto;min-width:170px}
+  .count-chip{font-size:12.5px;color:var(--muted);background:var(--card);border:1px solid var(--border);border-radius:999px;padding:7px 12px;white-space:nowrap}
+
+  /* ---------- instance cards ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(430px,1fr));gap:16px}
+  .inst{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;display:flex;flex-direction:column;gap:12px;transition:border-color .15s}
+  .inst:hover{border-color:var(--border2)}
+  .inst-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+  .inst-head h3{margin:0;font-size:17px;letter-spacing:-.01em;word-break:break-all}
+  .inst-head .plan{font-size:12px;font-weight:700;color:var(--violet);background:var(--violet-soft);border:1px solid rgba(167,139,250,.3);padding:3px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+  .badge{display:inline-block;padding:4px 11px;border-radius:999px;font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+  .badge.running{background:var(--green-soft);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+  .badge.paused{background:var(--amber-soft);color:#fde68a;border:1px solid rgba(245,158,11,.35)}
+  .badge.error,.badge.deleted{background:var(--red-soft);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+  .badge.creating{background:var(--violet-soft);color:#c4b5fd;border:1px solid rgba(167,139,250,.35)}
+  .meta{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:12.5px;color:var(--muted)}
+  .meta div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .meta b{color:var(--text);font-weight:600}
+  .kv{font-size:13px}
+  .kv .k{color:var(--muted);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;display:block;margin-bottom:3px}
+  .kv a{word-break:break-all}
+  .errbox{background:var(--red-soft);border:1px solid rgba(239,68,68,.35);color:#fecaca;border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;line-height:1.5;word-break:break-word}
+  .pair{background:var(--bg2);border:1px dashed var(--accent-dim);border-radius:var(--radius-sm);padding:14px}
+  .pair h4{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--accent)}
+  .pair-grid{display:flex;gap:16px;align-items:flex-start}
+  .pair-info{flex:1;min-width:0}
+  .pair-code{font-family:ui-monospace,Menlo,monospace;font-size:21px;font-weight:800;letter-spacing:2px;color:var(--text);background:var(--bg);border:1px solid var(--border2);border-radius:8px;padding:8px 12px;display:inline-block;margin:2px 0 10px}
+  .pair-url{word-break:break-all;font-size:12.5px;color:var(--muted);line-height:1.5}
+  .pair-url a{color:var(--accent)}
+  .qr{flex:none;text-align:center}
+  .qr img{width:132px;height:132px;background:#fff;border-radius:10px;padding:5px;display:block}
+  .qr span{font-size:11px;color:var(--muted2);display:block;margin-top:6px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:4px;border-top:1px solid var(--border)}
+  .actions button{margin-top:8px}
+  .empty{background:var(--card);border:1px dashed var(--border2);border-radius:var(--radius);padding:44px 20px;text-align:center;color:var(--muted)}
+  .empty b{display:block;font-size:16px;color:var(--text);margin-bottom:6px}
+  .spin{width:16px;height:16px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:sp 0.8s linear infinite;display:inline-block;vertical-align:-3px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+
+  /* ---------- API tab ---------- */
+  .api-intro{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-bottom:20px}
+  .api-note{background:var(--accent-soft);border:1px solid rgba(56,189,248,.3);border-radius:var(--radius-sm);padding:14px 16px;font-size:13.5px;line-height:1.6}
+  .api-note b{color:var(--accent)}
+  .api-note ol{margin:8px 0 0;padding-left:20px}
+  .api-note li{margin-bottom:5px}
+  .ep{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;overflow:hidden}
+  .ep-head{display:flex;align-items:center;gap:12px;padding:14px 18px;flex-wrap:wrap;border-bottom:1px solid var(--border)}
+  .method{font-size:12px;font-weight:800;letter-spacing:.05em;padding:5px 10px;border-radius:7px;min-width:62px;text-align:center}
+  .method.get{background:var(--green-soft);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+  .method.post{background:rgba(56,189,248,.14);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)}
+  .method.delete{background:var(--red-soft);color:#fca5a5;border:1px solid rgba(239,68,68,.35)}
+  .ep-path{font-family:ui-monospace,Menlo,monospace;font-size:14.5px;font-weight:700;word-break:break-all}
+  .auth-tag{margin-left:auto;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;white-space:nowrap}
+  .auth-tag.bearer{background:var(--violet-soft);color:#c4b5fd;border:1px solid rgba(167,139,250,.35)}
+  .auth-tag.session{background:var(--amber-soft);color:#fde68a;border:1px solid rgba(245,158,11,.35)}
+  .auth-tag.public{background:var(--green-soft);color:#86efac;border:1px solid rgba(34,197,94,.35)}
+  .auth-tag.either{background:var(--accent-soft);color:#7dd3fc;border:1px solid rgba(56,189,248,.35)}
+  .ep-body{padding:16px 18px}
+  .ep-body p{margin:0 0 12px;font-size:13.5px;color:var(--muted);line-height:1.6}
+  .ep-body p b{color:var(--text)}
+  .codeblock{position:relative;background:#070c16;border:1px solid var(--border);border-radius:var(--radius-sm);margin:0 0 10px}
+  .codeblock .lbl{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted2);padding:9px 12px 0}
+  .codeblock pre{margin:0;padding:10px 12px 12px;overflow-x:auto;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.6;color:#c9d8f2;white-space:pre}
+  .copybtn{position:absolute;top:8px;right:8px;background:var(--card2);border:1px solid var(--border2);color:var(--muted);padding:5px 10px;font-size:11.5px;border-radius:7px;cursor:pointer}
+  .copybtn:hover{color:var(--text);filter:none}
+  .ep-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .section-title{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:26px 0 12px}
+  .section-title:first-child{margin-top:0}
+  .kbd-hint{font-size:12px;color:var(--muted2)}
+
+  /* ---------- login ---------- */
+  .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(900px 500px at 50% -10%,rgba(56,189,248,.14),transparent 60%),var(--bg)}
+  .login-card{width:100%;max-width:400px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:32px 30px;box-shadow:var(--shadow)}
+  .login-card .logo{text-align:center;margin-bottom:18px}
+  .login-card .logo img{height:64px;width:64px;border-radius:16px;background:#fff;padding:4px}
+  .login-card h1{font-size:21px;text-align:center;margin:0 0 4px;letter-spacing:-.02em}
+  .login-card h1 span{color:var(--accent)}
+  .login-card .tag{text-align:center;color:var(--muted);font-size:13px;margin:0 0 24px}
+  .login-card .field{margin-bottom:12px}
+  .login-card button{width:100%;padding:12px}
+  .login-err{color:#fca5a5;font-size:13px;min-height:18px;margin:10px 0 0;text-align:center}
+  .login-foot{margin-top:20px;padding-top:16px;border-top:1px solid var(--border);font-size:12px;color:var(--muted2);text-align:center;line-height:1.6}
+
+  /* ---------- toast / modal ---------- */
+  #toasts{position:fixed;right:18px;bottom:18px;z-index:100;display:flex;flex-direction:column;gap:10px;max-width:min(420px,calc(100vw - 36px))}
+  .toast{background:var(--card2);border:1px solid var(--border2);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;font-size:13.5px;line-height:1.5;box-shadow:var(--shadow);animation:tin .25s ease}
+  .toast.ok{border-left-color:var(--green)}
+  .toast.err{border-left-color:var(--red)}
+  .toast b{display:block;margin-bottom:2px}
+  @keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .modal-overlay{position:fixed;inset:0;background:rgba(3,7,18,.72);backdrop-filter:blur(3px);z-index:90;display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal{background:var(--card);border:1px solid var(--border2);border-radius:16px;max-width:460px;width:100%;padding:24px;box-shadow:var(--shadow)}
+  .modal h3{margin:0 0 8px;font-size:17px}
+  .modal p{color:var(--muted);font-size:13.5px;line-height:1.6;margin:0 0 14px}
+  .modal .field{margin-bottom:12px}
+  .modal .row{justify-content:flex-end;margin-top:18px}
+  .modal .warnbox{background:var(--red-soft);border:1px solid rgba(239,68,68,.3);color:#fecaca;border-radius:9px;padding:10px 12px;font-size:13px;line-height:1.5;margin-bottom:14px}
+  .modal-err{color:#fca5a5;font-size:13px;min-height:18px;margin:8px 0 0}
+
+  footer{max-width:1180px;margin:0 auto;padding:0 20px 30px;color:var(--muted2);font-size:12px;line-height:1.7}
+
+  @media (max-width:900px){
+    .stats{grid-template-columns:repeat(3,1fr)}
+    .api-intro{grid-template-columns:1fr}
+    .ep-cols{grid-template-columns:1fr}
+  }
+  @media (max-width:640px){
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .grid{grid-template-columns:1fr}
+    .meta{grid-template-columns:1fr}
+    .pair-grid{flex-direction:column}
+    .qr{margin:0 auto}
+    .topbar-in{padding:10px 14px}
+    .brand .sub{display:none}
+    .wrap{padding:16px 14px 48px}
+    .tab{padding:11px 10px 9px}
+  }
 </style>
 </head>
 <body>
-<div id="login" class="card hidden">
-  <div class="row"><img src="https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/build/icon.svg" alt="OpenMausBot" style="height:48px;width:48px;border-radius:10px"><h2 style="margin:0">OpenMausBot Cloud</h2></div>
-  <p class="muted">Painel administrativo — faça login para continuar.</p>
-  <form id="loginForm">
-    <input id="lu" placeholder="Usuário" autocomplete="username" required>
-    <input id="lp" type="password" placeholder="Senha" autocomplete="current-password" required>
-    <button type="submit">Entrar</button>
-  </form>
-  <p id="loginErr" class="muted" style="color:#fca5a5"></p>
-  <p class="muted">Usuário inicial: definido por ADMIN_USER / ADMIN_PASSWORD no ambiente.</p>
-</div>
 
-<div id="app" class="hidden">
-  <header>
-    <h1><img src="https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/build/icon.svg" alt="OpenMausBot" style="height:32px;width:32px;vertical-align:-7px;border-radius:8px"> OpenMausBot <span>Cloud</span> — Painel Admin</h1>
-    <div class="row">
-      <span id="who" class="muted"></span>
-      <button class="ghost" id="btnPass">Trocar senha</button>
-      <button class="ghost" id="btnLogout">Sair</button>
-    </div>
-  </header>
-  <div class="wrap">
-    <div id="msg"></div>
-
-    <div class="stats" id="stats"></div>
-
-    <div class="card">
-      <h3 style="margin-top:0">Criar instância</h3>
-      <form id="createForm" class="row">
-        <input id="tenant" class="grow" placeholder="tenant — ex: cliente-acme" pattern="[a-z0-9][a-z0-9\-]{2,40}" required>
-        <select id="plan">
-          <option value="free">free</option>
-          <option value="pro" selected>pro</option>
-          <option value="business">business</option>
-        </select>
-        <button type="submit">Criar e subir container</button>
-      </form>
-      <p class="muted">Criar sobe 1 container OpenMausBot e devolve endpoint + URL de pareamento. A criação pode levar 1–2 minutos na primeira vez (o harness precisa subir).</p>
-    </div>
-
-    <div class="row" style="margin-bottom:14px">
-      <input id="search" class="grow" placeholder="Buscar por tenant, id ou status…">
-      <select id="filter">
-        <option value="">Todos os status</option>
-        <option value="running">Rodando</option>
-        <option value="paused">Pausada</option>
-        <option value="creating">Criando</option>
-        <option value="error">Com erro</option>
-        <option value="deleted">Removida</option>
-      </select>
-      <button class="ghost" id="btnRefresh">Atualizar</button>
-    </div>
-
-    <div id="list"></div>
-    <p class="muted">Os dados de acesso de cada instância (endpoint + URL de pareamento) são os que a Papi vai repassar ao cliente final via API. Nada aqui é billing — isso fica para depois.</p>
+<!-- ===================== LOGIN ===================== -->
+<div id="loginView" class="login-wrap hidden">
+  <div class="login-card">
+    <div class="logo"><img src="https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/build/icon.svg" alt="OpenMausBot"></div>
+    <h1>OpenMausBot <span>Cloud</span></h1>
+    <p class="tag">Painel administrativo do orquestrador SaaS</p>
+    <form id="loginForm">
+      <div class="field"><label for="lu">Usuário</label><input id="lu" placeholder="admin" autocomplete="username" required></div>
+      <div class="field"><label for="lp">Senha</label><input id="lp" type="password" placeholder="••••••••" autocomplete="current-password" required></div>
+      <button type="submit" id="loginBtn">Entrar no painel</button>
+      <p id="loginErr" class="login-err"></p>
+    </form>
+    <p class="login-foot">Usuário inicial definido por <span class="mono">ADMIN_USER</span> / <span class="mono">ADMIN_PASSWORD</span> no ambiente do servidor.<br>Troque a senha padrão depois do primeiro acesso.</p>
   </div>
 </div>
 
+<!-- ===================== APP ===================== -->
+<div id="appView" class="hidden">
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand">
+        <img src="https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/build/icon.svg" alt="OpenMausBot">
+        <div>
+          <div class="name">OpenMausBot <span>Cloud</span></div>
+          <div class="sub">Orquestrador SaaS · Painel Admin</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="healthPill" class="health-pill" title="GET /health"><span class="dot"></span><span id="healthText">verificando API…</span></span>
+        <span class="who">logado como <b id="who"></b></span>
+        <button class="ghost sm" id="btnPass">Trocar senha</button>
+        <button class="ghost sm" id="btnLogout">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="instances">Instâncias</button>
+    <button class="tab" data-tab="api">API &amp; Documentação</button>
+  </nav>
+
+  <main class="wrap">
+    <!-- ============ ABA INSTÂNCIAS ============ -->
+    <section id="tab-instances">
+      <div class="stats" id="stats"></div>
+
+      <div class="card">
+        <h2>Criar instância</h2>
+        <p class="desc">Sobe 1 container OpenMausBot dedicado ao tenant e devolve endpoint + URL de pareamento. A primeira subida pode levar 1–2 minutos (o harness precisa inicializar).</p>
+        <form id="createForm">
+          <div class="row">
+            <div class="field grow"><label for="tenant">Tenant</label><input id="tenant" placeholder="cliente-acme" pattern="[a-z0-9][a-z0-9\-]{2,40}" required></div>
+            <div class="field" style="min-width:150px"><label for="plan">Plano</label>
+              <select id="plan"><option value="free">free</option><option value="pro" selected>pro</option><option value="business">business</option></select>
+            </div>
+            <div class="field" style="align-self:flex-end"><button type="submit" id="createBtn">Criar e subir container</button></div>
+          </div>
+          <p class="hint">Tenant: só letras minúsculas, números e hífen, de 3 a 41 caracteres. O nome do container é gerado automaticamente (<span class="mono">omc-&lt;id&gt;</span>).</p>
+        </form>
+      </div>
+
+      <div class="toolbar">
+        <div class="search"><input id="search" placeholder="Buscar por tenant, id, plano ou status…"></div>
+        <select id="filter" aria-label="Filtrar por status">
+          <option value="">Todos os status</option>
+          <option value="running">Rodando</option>
+          <option value="paused">Pausada</option>
+          <option value="creating">Criando</option>
+          <option value="error">Com erro</option>
+          <option value="deleted">Removida</option>
+        </select>
+        <button class="ghost sm" id="btnRefresh">↻ Atualizar</button>
+        <span class="count-chip" id="countChip"></span>
+      </div>
+
+      <div id="list"></div>
+      <p class="muted" style="margin-top:18px">Os dados de acesso de cada instância (endpoint + URL de pareamento) são o que a Papi vai repassar ao cliente final via API. O código de pareamento é de uso único e expira em 10 minutos; a sessão pareada dura 30 dias. Nada aqui é billing — isso fica para depois.</p>
+    </section>
+
+    <!-- ============ ABA API ============ -->
+    <section id="tab-api" class="hidden">
+      <div class="api-intro">
+        <div class="card" style="margin-bottom:0">
+          <h2>API do orquestrador</h2>
+          <p class="desc">Base URL: <span class="mono" id="apiBase">http://localhost:8000</span> <span class="kbd-hint">(troque pela URL pública do orquestrador em produção)</span></p>
+          <p class="desc">Todas as respostas são JSON. Erros seguem o formato <span class="mono">{"error": "mensagem"}</span>. Os exemplos abaixo usam <span class="mono">$MASTER_KEY</span> como a master key do ambiente do servidor.</p>
+          <div class="codeblock"><div class="lbl">Spec OpenAPI 3</div>
+            <pre id="openapiLink">openapi.json — arquivo OpenAPI 3 fiel a estes endpoints, no repositório em openmouse-cloud/openapi.json
+https://raw.githubusercontent.com/rafacpti23/hermes_saas/main/openmouse-cloud/openapi.json</pre>
+            <button class="copybtn" data-copy="https://raw.githubusercontent.com/rafacpti23/hermes_saas/main/openmouse-cloud/openapi.json">Copiar URL</button>
+          </div>
+          <p class="muted" style="margin-bottom:0">Proposta pendente: servir o <span class="mono">openapi.json</span> direto no orquestrador em <span class="mono">GET /openapi.json</span> (ver arquivo <span class="mono">ENDPOINTS-PROPOSAL.md</span> no repositório — o <span class="mono">main.go</span> não foi alterado neste trabalho).</p>
+        </div>
+        <div class="api-note">
+          <b>O que a Papi vai consumir</b>
+          <ol>
+            <li><b>POST /v1/instances</b> com <span class="mono">tenant</span> + <span class="mono">plan</span>, usando <span class="mono">Authorization: Bearer $MASTER_KEY</span>.</li>
+            <li>A resposta traz <span class="mono">access</span>: <span class="mono">endpoint</span>, <span class="mono">pairing_url</span>, <span class="mono">pairing_code</span> e <span class="mono">host_port</span>.</li>
+            <li>A Papi repassa <b>apenas esses dados de acesso</b> ao cliente final — o usuário abre o link ou escaneia o QR no app OpenMausBot (＋ → Connect to a server).</li>
+            <li>Para acompanhar: <b>GET /v1/instances/{id}</b> (status real do container) e <b>POST …/pause | resume</b> e <b>DELETE</b> para o ciclo de vida.</li>
+          </ol>
+          <p style="margin:10px 0 0">O login de usuário/senha (<span class="mono">/api/*</span>) é só para este painel — a Papi <b>não</b> usa sessão, usa a master key.</p>
+        </div>
+      </div>
+
+      <h3 class="section-title">Autenticação</h3>
+
+      <div class="ep">
+        <div class="ep-head"><span class="method get">GET</span><span class="ep-path">/health</span><span class="auth-tag public">público · sem auth</span></div>
+        <div class="ep-body">
+          <p>Saúde do orquestrador e disponibilidade do Docker. Use para monitoramento e para o painel mostrar o status do Docker.</p>
+          <div class="ep-cols">
+            <div class="codeblock"><div class="lbl">Request</div><pre data-code>curl http://localhost:8000/health</pre><button class="copybtn" data-copy="curl http://localhost:8000/health">Copiar</button></div>
+            <div class="codeblock"><div class="lbl">Response · 200</div><pre data-code>{
+  "status": "ok",
+  "service": "openmouse-cloud-orchestrator",
+  "docker_available": true,
+  "image": "ghcr.io/milind-soni/openmausbot:stable",
+  "time": "2026-12-10T05:00:00Z"
+}</pre><button class="copybtn" data-copy='{
+  "status": "ok",
+  "service": "openmouse-cloud-orchestrator",
+  "docker_available": true,
+  "image": "ghcr.io/milind-soni/openmausbot:stable",
+  "time": "2026-12-10T05:00:00Z"
+}'>Copiar</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep">
+        <div class="ep-head"><span class="method post">POST</span><span class="ep-path">/api/login</span><span class="auth-tag public">público · sem auth</span></div>
+        <div class="ep-body">
+          <p>Login do painel admin com usuário/senha. Devolve <span class="mono">{"user": "admin"}</span> e grava o cookie <span class="mono">omc_session</span> (HttpOnly, 12h). A senha é conferida contra o hash bcrypt no SQLite.</p>
+          <div class="ep-cols">
+            <div class="codeblock"><div class="lbl">Request</div><pre data-code>curl -X POST http://localhost:8000/api/login \
+  -H 'Content-Type: application/json' \
+  -d '{"username":"admin","password":"SUA_SENHA"}' \
+  -c cookies.txt</pre><button class="copybtn" data-copy='curl -X POST http://localhost:8000/api/login -H "Content-Type: application/json" -d "{\"username\":\"admin\",\"password\":\"SUA_SENHA\"}" -c cookies.txt'>Copiar</button></div>
+            <div class="codeblock"><div class="lbl">Response · 200</div><pre data-code>{"user": "admin"}</pre><button class="copybtn" data-copy='{"user": "admin"}'>Copiar</button></div>
+          </div>
+          <p style="margin-bottom:0">Erros: <span class="mono">401</span> usuário ou senha inválidos · <span class="mono">400</span> JSON inválido.</p>
+        </div>
+      </div>
+
+      <div class="ep">
+        <div class="ep-head"><span class="method post">POST</span><span class="ep-path">/api/logout</span><span class="auth-tag session">sessão (cookie)</span></div>
+        <div class="ep-body">
+          <p>Encerra a sessão do painel: apaga o token no banco e limpa o cookie <span class="mono">omc_session</span>.</p>
+          <div class="ep-cols">
+            <div class="codeblock"><div class="lbl">Request</div><pre data-code>curl -X POST http://localhost:8000/api/logout -b cookies.txt</pre><button class="copybtn" data-copy="curl -X POST http://localhost:8000/api/logout -b cookies.txt">Copiar</button></div>
+            <div class="codeblock"><div class="lbl">Response · 200</div><pre data-code>{"status": "logged out"}</pre><button class="copybtn" data-copy='{"status": "logged out"}'>Copiar</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ep">
+        <div class="ep-head"><span class="method get">GET</span><span class="ep-path">/api/me</span><span class="auth-tag either">Bearer ou sessão</span></div>
+        <div class="ep-body">
+          <p>Quem está autenticado agora. Com Bearer master key, devolve <span class="mono">{"user": "api"}</span>; com sessão do painel, o nome do usuário.</p>
+          <div class="ep-cols">
+            <div class="codeblock"><div class="lbl">Request</div><pre data-code>curl http://localhost:8000/api/me -b cookies.txt
+# ou com master key:
+curl http://localhost:8000/api/me -H "Authorization: Bearer $MASTER_KEY"</pre><button class="copybtn" data-copy='curl http://localhost:8000/api/me -H "Authorization: Bearer $MASTER_KEY"'>Copiar</button></div>
+            <div class="codeblock"><div class="lbl">Response · 200</div><pre data-code>{"user": "admin"}</pre><button class="copybtn" data-copy='{"user": "admin"}'>Copiar</button></div>
+          </div>
+          <p style="margin-bottom:0">Erros: <span class="mono">401</span> não logado / chave inválida.</p>
+        </div>
+      </div>
+
+      <div class="ep">
+        <div class="ep-head"><span class="method post">POST</span><span class="ep-path">/api/change-password</span><span class="auth-tag session">sessão (cookie) · Bearer NÃO funciona</span></div>
+        <div class="ep-body">
+          <p>Troca a senha do usuário logado no painel. A senha nova precisa ter ao menos 8 caracteres. A master key <b>não</b> autoriza este endpoint.</p>
+          <div class="ep-cols">
+            <div class="codeblock"><div class="lbl">Request</div><pre data-code>curl -X POST http://localhost:8000/api/change-password \
+  -b cookies.txt -H 'Content-Type: application/json' \
+  -d '{"old_password":"SENHA_ATUAL","new_password":"SENHA_NOVA"}'</pre><button class="copybtn" data-copy='curl -X POST http://localhost:8000/api/change-password -b cookies.txt -H "Content-Type: application/json" -d "{\"old_password\":\"SENHA_ATUAL\",\"new_password\":\"SENHA_NOVA\"}"'>Copiar</button></div>
+            <div class="codeblock"><div class="lbl">Response · 200</div><pre data-code>{"status": "senha alterada"}</pre><button class="copybtn" data-copy='{"status": "senha alterada"}'>Copiar</button></div>
+          </div>
+          <p style="margin-bottom:0">Erros: <span class="mono">401</span> faça login no painel / senha atual incorreta · <span class="mono">400</span> senha nova com menos de 8 caracteres.</p>
+        </div>
+      </div>
+
+      <h3 class="section-title">Instâncias — consumido pela Papi</h3>
+
+      <div class="ep">
+        <div class="ep-head"><span class="method get">GET</span><span class="ep-path">/v1/instances</span><span class="auth-tag bearer">Bearer master key ou sessão</span></div>
+        <div class="ep-body">
+          <p>Lista todas as instâncias (mais recentes primeiro). Antes de responder, o orquestrador confere o estado real de cada container no Docker e atualiza o status no banco.</p>
+          <div class="ep-cols">
+            <div class="codeblock"><div class="lbl">Request</div><pre data-code>curl http://localhost:8000/v1/instances \
+  -H "Authorization: Bearer $MASTER_KEY"</pre><button class="copybtn" data-copy='curl http://localhost:8000/v1/instances -H "Authorization: Bearer $MASTER_KEY"'>Copiar</button></div>
+            <div class="codeblock"><div class="lbl">Response · 200</div><pre data-code>{
+  "instances": [
+    {
+      "id": "a1b2c3d4e5f6a7b8",
+      "tenant": "cliente-acme",
+      "plan": "pro",
+      "status": "running",
+      "container_name": "omc-a1b2c3d4e5f6a7b8",
+      "host_port": 9100,
+      "endpoint": "http://localhost:9100",
+      "pairing_url": "http://localhost:9100/pair#code=RR8Y-BLR6-H939",
+      "pairing_code": "RR8Y-BLR6-H939",
+      "created_at": "2026-12-10T05:00:00Z",
+      "updated_at": "2026-12-10T05:02:00Z"
+    }
+  ],
+  "count": 1
+}</pre><button class="copybtn" data-copy='curl http://localhost:8000/v1/instances -H "Authorization: Bearer $MASTER_KEY"'>Copiar</button></div>
+          </div>
+          <p style="margin-bottom:0"><b>Status possíveis:</b> <span class="mono">creating</span> · <span class="mono">running</span> · <span class="mono">paused</span> · <span class="mono">error</span> · <span class="mono">deleted</span>. Erros: <span class="mono">401</span> não autorizado.</p>
+        </div>
+      </div>
+
+      <div class="ep">
+        <div class="ep-head"><span class="method post">POST</span><span class="ep-path">/v1/instances</span><span class="auth-tag bearer">Bearer master key ou sessão</span></div>
+        <div class="ep-body">
+          <p><b>O endpoint principal da Papi.</b> Cria a instância, sobe o container OpenMausBot, aguarda o harness responder em <span class="mono">/api/health</span> (até ~2 min) e gera o pareamento com <span class="mono">openmausbot pair</span>. O <span class="mono">access</span> da resposta é o que a Papi repassa ao cliente final.</p>
+          <div class="ep-cols">
+            <div class="codeblock"><div class="lbl">Request</div><pre data-code>curl -X POST http://localhost:8000/v1/instances \
+  -H "Authorization: Bearer $MASTER_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"tenant":"cliente-acme","plan":"pro"}'</pre><button class="copybtn" data-copy='curl -X POST http://localhost:8000/v1/instances -H "Authorization: Bearer $MASTER_KEY" -H "Content-Type: application/json" -d "{\"tenant\":\"cliente-acme\",\"plan\":\"pro\"}"'>Copiar</button></div>
+            <div class="codeblock"><div class="lbl">Response · 201</div><pre data-code>{
+  "instance": { "...": "ver GET /v1/instances" },
+  "access": {
+    "endpoint": "http://localhost:9100",
+    "pairing_url": "http://localhost:9100/pair#code=RR8Y-BLR6-H939",
+    "pairing_code": "RR8Y-BLR6-H939",
+    "pairing_note": "Abra este link no app OpenMausBot (＋ → Connect to a server) ou no navegador.",
+    "host_port": 9100,
+    "container_name": "omc-a1b2c3d4e5f6a7b8",
+    "plan": "pro",
+    "tenant": "cliente-acme"
+  }
+}</pre><button class="copybtn" data-copy='curl -X POST http://localhost:8000/v1/instances -H "Authorization: Bearer $MASTER_KEY" -H "Content-Type: application/json" -d "{\"tenant\":\"cliente-acme\",\"plan\":\"pro\"}"'>Copiar</button></div>
+          </div>
+          <p style="margin-bottom:0">Validação: <span class="mono">tenant</span> = <span class="mono">^[a-z0-9][a-z0-9\-]{2,40}$</span> · <span class="mono">plan</span> = <span class="mono">free | pro | business</span>. Erros: <span class="mono">400</span> tenant/plano inválido · <span class="mono">401</span> não autorizado · <span class="mono">502</span> falha ao subir o container (devolve <span class="mono">instance</span> + <span class="mono">error</span>) · <span class="mono">503</span> Docker indisponível · <span class="mono">200 + warning</span> container subiu mas o harness não respondeu em ~2 min.</p>
+        </div>
+      </div>
+
+      <div class="ep">
+        <div class="ep-head"><span class="method get">GET</span><span class="ep-path">/v1/instances/{id}</span><span class="auth-tag bearer">Bearer master key ou sessão</span></div>
+        <div class="ep-body">
+          <p>Detalhe de uma instância, com o status real do container conferido no Docker na hora.</p>
+          <div class="ep-cols">
+            <div class="codeblock"><div class="lbl">Request</div><pre data-code>curl http://localhost:8000/v1/instances/a1b2c3d4e5f6a7b8 \
+  -H "Authorization: Bearer $MASTER_KEY"</pre><button class="copybtn" data-copy='curl http://localhost:8000/v1/instances/a1b2c3d4e5f6a7b8 -H "Authorization: Bearer $MASTER_KEY"'>Copiar</button></div>
+            <div class="codeblock"><div class="lbl">Response · 200</div><pre data-code>{
+  "id": "a1b2c3d4e5f6a7b8",
+  "tenant": "cliente-acme",
+  "plan": "pro",
+  "status": "running",
+  "container_name": "omc-a1b2c3d4e5f6a7b8",
+  "host_port": 9100,
+  "endpoint": "http://localhost:9100",
+  "pairing_url": "http://localhost:9100/pair#code=RR8Y-BLR6-H939",
+  "pairing_code": "RR8Y-BLR6-H939",
+  "created_at": "2026-12-10T05:00:00Z",
+  "updated_at": "2026-12-10T05:02:00Z"
+}</pre><button class="copybtn" data-copy='curl http://localhost:8000/v1/instances/a1b2c3d4e5f6a7b8 -H "Authorization: Bearer $MASTER_KEY"'>Copiar</button></div>
+          </div>
+          <p style="margin-bottom:0">Erros: <span class="mono">404</span> instância não encontrada · <span class="mono">401</span> não autorizado.</p>
+        </div>
+      </div>
+
+      <div class="ep">
+        <div class="ep-head"><span class="method get">GET</span><span class="ep-path">/v1/instances/{id}/usage</span><span class="auth-tag bearer">Bearer master key ou sessão</span></div>
+        <div class="ep-body">
+          <p>Uso da instância. <b>Hoje devolve <span class="mono">usage: null</span> de propósito</b> — o OpenMausBot não expõe uso por API pública documentada, e o orquestrador não inventa número. O ledger de uso fica dentro do container, em <span class="mono">/data/.openmausbot</span>.</p>
+          <div class="ep-cols">
+            <div class="codeblock"><div class="lbl">Request</div><pre data-code>curl http://localhost:8000/v1/instances/a1b2c3d4e5f6a7b8/usage \
+  -H "Authorization: Bearer $MASTER_KEY"</pre><button class="copybtn" data-copy='curl http://localhost:8000/v1/instances/a1b2c3d4e5f6a7b8/usage -H "Authorization: Bearer $MASTER_KEY"'>Copiar</button></div>
+            <div class="codeblock"><div class="lbl">Response · 200</div><pre data-code>{
+  "instance_id": "a1b2c3d4e5f6a7b8",
+  "usage": null,
+  "note": "uso por instância ainda não é exposto pelo OpenMausBot via API — ver o ledger de uso dentro do container (/data/.openmausbot)."
+}</pre><button class="copybtn" data-copy='curl http://localhost:8000/v1/instances/a1b2c3d4e5f6a7b8/usage -H "Authorization: Bearer $MASTER_KEY"'>Copiar</button></div>
+          </div>
+          <p style="margin-bottom:0">Erros: <span class="mono">404</span> instância não encontrada · <span class="mono">401</span> não autorizado.</p>
+        </div>
+      </div>
+
+      <div class="ep">
+        <div class="ep-head"><span class="method post">POST</span><span class="ep-path">/v1/instances/{id}/pause</span><span class="auth-tag bearer">Bearer master key ou sessão</span></div>
+        <div class="ep-body">
+          <p>Pausa o container da instância (<span class="mono">docker pause</span>). O status passa a <span class="mono">paused</span>.</p>
+          <div class="ep-cols">
+            <div class="codeblock"><div class="lbl">Request</div><pre data-code>curl -X POST http://localhost:8000/v1/instances/a1b2c3d4e5f6a7b8/pause \
+  -H "Authorization: Bearer $MASTER_KEY"</pre><button class="copybtn" data-copy='curl -X POST http://localhost:8000/v1/instances/a1b2c3d4e5f6a7b8/pause -H "Authorization: Bearer $MASTER_KEY"'>Copiar</button></div>
+            <div class="codeblock"><div class="lbl">Response · 200 — a instância</div><pre data-code>{
+  "id": "a1b2c3d4e5f6a7b8",
+  "tenant": "cliente-acme",
+  "plan": "pro",
+  "status": "paused",
+  "...": "demais campos da instância"
+}</pre><button class="copybtn" data-copy='curl -X POST http://localhost:8000/v1/instances/a1b2c3d4e5f6a7b8/pause -H "Authorization: Bearer $MASTER_KEY"'>Copiar</button></div>
+          </div>
+          <p style="margin-bottom:0">Erros: <span class="mono">404</span> instância não encontrada · <span class="mono">502</span> não consegui pausar · <span class="mono">401</span> não autorizado.</p>
+        </div>
+      </div>
+
+      <div class="ep">
+        <div class="ep-head"><span class="method post">POST</span><span class="ep-path">/v1/instances/{id}/resume</span><span class="auth-tag bearer">Bearer master key ou sessão</span></div>
+        <div class="ep-body">
+          <p>Retoma o container pausado (<span class="mono">docker unpause</span>). O status volta a <span class="mono">running</span>.</p>
+          <div class="ep-cols">
+            <div class="codeblock"><div class="lbl">Request</div><pre data-code>curl -X POST http://localhost:8000/v1/instances/a1b2c3d4e5f6a7b8/resume \
+  -H "Authorization: Bearer $MASTER_KEY"</pre><button class="copybtn" data-copy='curl -X POST http://localhost:8000/v1/instances/a1b2c3d4e5f6a7b8/resume -H "Authorization: Bearer $MASTER_KEY"'>Copiar</button></div>
+            <div class="codeblock"><div class="lbl">Response · 200 — a instância</div><pre data-code>{
+  "id": "a1b2c3d4e5f6a7b8",
+  "tenant": "cliente-acme",
+  "plan": "pro",
+  "status": "running",
+  "...": "demais campos da instância"
+}</pre><button class="copybtn" data-copy='curl -X POST http://localhost:8000/v1/instances/a1b2c3d4e5f6a7b8/resume -H "Authorization: Bearer $MASTER_KEY"'>Copiar</button></div>
+          </div>
+          <p style="margin-bottom:0">Erros: <span class="mono">404</span> instância não encontrada · <span class="mono">502</span> não consegui retomar · <span class="mono">401</span> não autorizado.</p>
+        </div>
+      </div>
+
+      <div class="ep">
+        <div class="ep-head"><span class="method delete">DELETE</span><span class="ep-path">/v1/instances/{id}</span><span class="auth-tag bearer">Bearer master key ou sessão</span></div>
+        <div class="ep-body">
+          <p>Remove a instância <b>de verdade</b>: apaga o container (<span class="mono">docker rm -f</span>) e o volume de dados (<span class="mono">docker volume rm</span>). O registro fica no banco com status <span class="mono">deleted</span>. <b>Irreversível.</b></p>
+          <div class="ep-cols">
+            <div class="codeblock"><div class="lbl">Request</div><pre data-code>curl -X DELETE http://localhost:8000/v1/instances/a1b2c3d4e5f6a7b8 \
+  -H "Authorization: Bearer $MASTER_KEY"</pre><button class="copybtn" data-copy='curl -X DELETE http://localhost:8000/v1/instances/a1b2c3d4e5f6a7b8 -H "Authorization: Bearer $MASTER_KEY"'>Copiar</button></div>
+            <div class="codeblock"><div class="lbl">Response · 200 — a instância</div><pre data-code>{
+  "id": "a1b2c3d4e5f6a7b8",
+  "tenant": "cliente-acme",
+  "plan": "pro",
+  "status": "deleted",
+  "...": "demais campos da instância"
+}</pre><button class="copybtn" data-copy='curl -X DELETE http://localhost:8000/v1/instances/a1b2c3d4e5f6a7b8 -H "Authorization: Bearer $MASTER_KEY"'>Copiar</button></div>
+          </div>
+          <p style="margin-bottom:0">Erros: <span class="mono">404</span> instância não encontrada · <span class="mono">401</span> não autorizado.</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:20px">
+        <h3>Modelo da instância</h3>
+        <p class="desc">Campos devolvidos em <span class="mono">GET /v1/instances</span>, <span class="mono">GET /v1/instances/{id}</span> e nas ações de ciclo de vida. Campos com <span class="mono">omitempty</span> só aparecem quando têm valor.</p>
+        <div class="codeblock"><div class="lbl">Instance (JSON)</div><pre data-code>{
+  "id": "a1b2c3d4e5f6a7b8",          // string, hex de 16 chars
+  "tenant": "cliente-acme",          // string
+  "plan": "free | pro | business",   // string
+  "status": "creating | running | paused | error | deleted",
+  "container_name": "omc-a1b2c3d4e5f6a7b8",
+  "container_id": "abc123...",       // omitido quando vazio
+  "host_port": 9100,                 // int, a partir de 9100
+  "endpoint": "http://localhost:9100",
+  "pairing_url": "http://localhost:9100/pair#code=RR8Y-BLR6-H939",
+  "pairing_code": "RR8Y-BLR6-H939",
+  "pairing_note": "texto de orientação / erro de pareamento",
+  "error": "mensagem de erro, quando status = error",
+  "created_at": "2026-12-10T05:00:00Z",   // RFC 3339 UTC
+  "updated_at": "2026-12-10T05:02:00Z"
+}</pre><button class="copybtn" data-copy='{"id":"a1b2c3d4e5f6a7b8","tenant":"cliente-acme","plan":"pro","status":"running","container_name":"omc-a1b2c3d4e5f6a7b8","host_port":9100,"endpoint":"http://localhost:9100","pairing_url":"http://localhost:9100/pair#code=RR8Y-BLR6-H939","pairing_code":"RR8Y-BLR6-H939","created_at":"2026-12-10T05:00:00Z","updated_at":"2026-12-10T05:02:00Z"}'>Copiar</button></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    OpenMausBot Cloud — orquestrador em Go · SQLite local · 1 container OpenMausBot por tenant · Imagem: <span class="mono">ghcr.io/milind-soni/openmausbot:stable</span> ·
+    OpenMausBot é projeto open-source de <a href="https://github.com/milind-soni/OpenMausBot" target="_blank" rel="noopener">milind-soni/OpenMausBot</a> · Docs do pareamento em <a href="https://docs.openmausbot.com" target="_blank" rel="noopener">docs.openmausbot.com</a>
+  </footer>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<div id="modalRoot"></div>
+
 <script>
-let instances = [];
+'use strict';
 const $ = s => document.querySelector(s);
-function showMsg(text, ok) { const m = $('#msg'); m.textContent = text; m.className = ok ? 'ok' : 'err'; setTimeout(()=>{ m.className=''; m.textContent=''; }, 6000); }
-async function api(path, opts={}) {
-  const r = await fetch(path, opts);
-  const t = await r.json().catch(()=>({}));
+let instances = [];
+let refreshTimer = null;
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function fmtDate(s){ try { return new Date(s).toLocaleString('pt-BR'); } catch { return s || '—'; } }
+
+/* ---------- toast ---------- */
+function toast(title, body, kind){
+  const t = document.createElement('div');
+  t.className = 'toast' + (kind ? ' ' + kind : '');
+  t.innerHTML = '<b>' + esc(title) + '</b>' + (body ? esc(body) : '');
+  $('#toasts').appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(() => t.remove(), 320); }, 6000);
+}
+
+/* ---------- api ---------- */
+async function api(path, opts){
+  const r = await fetch(path, opts || {});
+  const t = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(t.error || ('HTTP ' + r.status));
   return t;
 }
-async function checkAuth() {
+async function copyText(text, label){
+  try { await navigator.clipboard.writeText(text); toast('Copiado', label || 'Conteúdo copiado para a área de transferência.', 'ok'); }
+  catch {
+    const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta);
+    ta.select(); try { document.execCommand('copy'); toast('Copiado', label || 'Conteúdo copiado.', 'ok'); } catch { toast('Falhou', 'Não consegui copiar — copie manualmente.', 'err'); }
+    ta.remove();
+  }
+}
+
+/* ---------- modal ---------- */
+function openModal(html){
+  const root = $('#modalRoot');
+  root.innerHTML = '<div class="modal-overlay" id="modalOverlay"><div class="modal" role="dialog" aria-modal="true">' + html + '</div></div>';
+  $('#modalOverlay').addEventListener('click', e => { if (e.target.id === 'modalOverlay') closeModal(); });
+}
+function closeModal(){ $('#modalRoot').innerHTML = ''; }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+function confirmDelete(inst){
+  openModal(
+    '<h3>Remover instância?</h3>' +
+    '<div class="warnbox">Isso apaga o container <b class="mono">' + esc(inst.container_name) + '</b> e o <b>volume de dados</b> da instância <b>' + esc(inst.tenant) + '</b>. A sessão pareada e o histórico do bot somem junto. <b>Não dá para desfazer.</b></div>' +
+    '<p>Tem certeza que quer remover esta instância?</p>' +
+    '<div class="row"><button class="ghost" id="mCancel">Cancelar</button><button class="danger" id="mConfirm">Sim, remover tudo</button></div>'
+  );
+  $('#mCancel').addEventListener('click', closeModal);
+  $('#mConfirm').addEventListener('click', async () => {
+    const btn = $('#mConfirm'); btn.disabled = true; btn.textContent = 'Removendo…';
+    try { await api('/v1/instances/' + inst.id, { method: 'DELETE' }); closeModal(); toast('Instância removida', inst.tenant + ' foi removida (container + volume apagados).', 'ok'); await load(); }
+    catch (err) { closeModal(); toast('Falhou ao remover', err.message, 'err'); }
+  });
+}
+
+function changePasswordModal(){
+  openModal(
+    '<h3>Trocar senha</h3><p>Troca a senha do usuário logado no painel. Mínimo de 8 caracteres.</p>' +
+    '<form id="passForm">' +
+    '<div class="field"><label for="oldP">Senha atual</label><input id="oldP" type="password" autocomplete="current-password" required></div>' +
+    '<div class="field"><label for="newP">Senha nova</label><input id="newP" type="password" autocomplete="new-password" minlength="8" required></div>' +
+    '<p id="passErr" class="modal-err"></p>' +
+    '<div class="row"><button type="button" class="ghost" id="mCancel">Cancelar</button><button type="submit" id="mSave">Salvar nova senha</button></div>' +
+    '</form>'
+  );
+  $('#mCancel').addEventListener('click', closeModal);
+  $('#passForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = $('#mSave'); btn.disabled = true; btn.textContent = 'Salvando…';
+    try {
+      await api('/api/change-password', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ old_password: $('#oldP').value, new_password: $('#newP').value }) });
+      closeModal(); toast('Senha alterada', 'Sua senha do painel foi trocada.', 'ok');
+    } catch (err) { $('#passErr').textContent = err.message; btn.disabled = false; btn.textContent = 'Salvar nova senha'; }
+  });
+}
+
+/* ---------- auth ---------- */
+async function checkAuth(){
   try { const me = await api('/api/me'); return me.user; } catch { return null; }
 }
-async function load() {
+function startApp(user){
+  $('#loginView').classList.add('hidden');
+  $('#appView').classList.remove('hidden');
+  $('#who').textContent = user;
+  $('#apiBase').textContent = location.origin;
+  load(); checkHealth();
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = setInterval(() => { if (!document.hidden) { load(true); checkHealth(); } }, 15000);
+}
+async function checkHealth(){
+  const pill = $('#healthPill'), txt = $('#healthText');
+  try {
+    const h = await fetch('/health').then(r => r.json());
+    if (h.docker_available) { pill.className = 'health-pill ok'; txt.textContent = 'API ok · Docker disponível'; }
+    else { pill.className = 'health-pill bad'; txt.textContent = 'API ok · Docker indisponível'; }
+    pill.title = 'GET /health — ' + (h.image || '');
+  } catch { pill.className = 'health-pill bad'; txt.textContent = 'API fora do ar'; }
+}
+
+/* ---------- instâncias ---------- */
+async function load(silent){
   try {
     const d = await api('/v1/instances');
     instances = d.instances || [];
     render();
-  } catch(e) { showMsg('Não consegui carregar as instâncias: ' + e.message); }
+  } catch (e) { if (!silent) toast('Não consegui carregar', e.message, 'err'); }
 }
-function badge(s) { return `<span class="badge ${s}">${s === 'running' ? 'rodando' : s === 'paused' ? 'pausada' : s === 'creating' ? 'criando' : s === 'deleted' ? 'removida' : 'erro'}</span>`; }
-function render() {
+
+function badge(s){
+  const label = { running: 'rodando', paused: 'pausada', creating: 'criando', deleted: 'removida', error: 'erro' }[s] || s;
+  return '<span class="badge ' + esc(s) + '">' + esc(label) + '</span>';
+}
+
+function renderStats(){
+  const c = { running: 0, paused: 0, error: 0, creating: 0, deleted: 0 };
+  instances.forEach(i => { if (c[i.status] !== undefined) c[i.status]++; });
+  const total = instances.length;
+  $('#stats').innerHTML =
+    '<div class="stat total"><b>' + total + '</b><span>Total</span><small>' + c.deleted + ' removida(s)</small></div>' +
+    '<div class="stat running"><b>' + c.running + '</b><span>Rodando</span><small>' + (total ? Math.round(c.running / total * 100) : 0) + '% do total</small></div>' +
+    '<div class="stat paused"><b>' + c.paused + '</b><span>Pausadas</span><small>container em pausa</small></div>' +
+    '<div class="stat creating"><b>' + c.creating + '</b><span>Criando</span><small>subindo o container</small></div>' +
+    '<div class="stat error"><b>' + c.error + '</b><span>Com erro</span><small>precisam de atenção</small></div>';
+}
+
+function pairBlock(i){
+  if (!i.pairing_url) {
+    return '<div class="pair"><h4>⌛ Pareamento</h4><p class="muted" style="margin:0">' + esc(i.pairing_note || 'URL de pareamento ainda não gerada.') + '</p></div>';
+  }
+  const qr = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=' + encodeURIComponent(i.pairing_url);
+  return '<div class="pair"><h4>🔗 Pareamento OpenMausBot</h4><div class="pair-grid">' +
+    '<div class="pair-info">' +
+    (i.pairing_code
+      ? '<div class="kv"><span class="k">Código de uso único · expira em 10 min</span><span class="pair-code">' + esc(i.pairing_code) + '</span><br>' +
+        '<button class="ghost sm" data-copy-text="' + esc(i.pairing_code) + '" data-copy-label="Código de pareamento copiado.">Copiar código</button></div>'
+      : '') +
+    '<div class="kv" style="margin-top:10px"><span class="k">URL de pareamento</span><span class="pair-url"><a href="' + esc(i.pairing_url) + '" target="_blank" rel="noopener">' + esc(i.pairing_url) + '</a></span></div>' +
+    '<div class="row" style="margin-top:10px">' +
+    '<button class="ghost sm" data-copy-text="' + esc(i.pairing_url) + '" data-copy-label="URL de pareamento copiada.">Copiar URL</button>' +
+    '<button class="ghost sm" data-copy-access="' + esc(i.id) + '">Copiar dados de acesso</button></div>' +
+    '<p class="muted" style="margin:10px 0 0">Escaneie o QR no app MausBot, ou abra o link no navegador e clique em Connect. ' + esc(i.pairing_note || '') + '</p>' +
+    '</div>' +
+    '<div class="qr"><img src="' + qr + '" alt="QR de pareamento de ' + esc(i.tenant) + '" loading="lazy" onerror="this.parentElement.style.display=\'none\'"><span>QR de pareamento</span></div>' +
+    '</div></div>';
+}
+
+function render(){
+  renderStats();
   const q = ($('#search').value || '').toLowerCase();
   const f = $('#filter').value;
-  const counts = { running:0, paused:0, error:0, creating:0, deleted:0 };
-  instances.forEach(i => { if (counts[i.status] !== undefined) counts[i.status]++; });
-  $('#stats').innerHTML =
-    `<div class="stat"><b>${instances.length}</b><span>instâncias</span></div>` +
-    `<div class="stat"><b>${counts.running}</b><span>rodando</span></div>` +
-    `<div class="stat"><b>${counts.paused}</b><span>pausadas</span></div>` +
-    `<div class="stat"><b>${counts.error}</b><span>com erro</span></div>` +
-    `<div class="stat"><b>${counts.creating}</b><span>criando</span></div>`;
   const list = instances.filter(i =>
     (!f || i.status === f) &&
-    (!q || (i.tenant + ' ' + i.id + ' ' + i.status + ' ' + i.plan).toLowerCase().includes(q)));
-  $('#list').innerHTML = list.length ? list.map(i => `
-    <div class="inst">
-      <div class="row"><h3>${i.tenant}</h3> ${badge(i.status)} <span class="muted">plano ${i.plan}</span></div>
-      <div class="meta">id <span class="mono">${i.id}</span> · container <span class="mono">${i.container_name}</span> · porta ${i.host_port} · criada em ${new Date(i.created_at).toLocaleString('pt-BR')}</div>
-      <div>Endpoint: <a class="mono" href="${i.endpoint}" target="_blank" rel="noopener">${i.endpoint}</a></div>
-      ${i.pairing_url ? `<div class="pair">
-        <small>🔗 Pareamento OpenMausBot — código de uso único, expira em 10 min (docs.openmausbot.com)</small>
-        <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
-          <div style="flex:1;min-width:220px">
-            ${i.pairing_code ? `<div style="margin-bottom:8px">Código: <b class="mono" style="font-size:18px;letter-spacing:1px">${i.pairing_code}</b> <button class="ghost" style="padding:4px 10px" onclick="navigator.clipboard.writeText('${i.pairing_code}'); this.textContent='Copiado!'; setTimeout(()=>this.textContent='Copiar código',1500)">Copiar código</button></div>` : ''}
-            <div>Link: <span class="mono">${i.pairing_url}</span></div>
-            <button class="ghost" style="margin-top:8px" onclick="navigator.clipboard.writeText('${i.pairing_url}'); this.textContent='Copiado!'; setTimeout(()=>this.textContent='Copiar URL',1500)">Copiar URL</button>
-            <div class="muted" style="margin-top:8px">Escaneie o QR no app MausBot, ou abra o link no navegador e clique em Connect. ${i.pairing_note || ''}</div>
-          </div>
-          <div style="text-align:center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(i.pairing_url)}" alt="QR de pareamento" style="width:180px;height:180px;background:#fff;border-radius:8px;padding:6px"><div class="muted">QR de pareamento</div></div>
-        </div>
-      </div>`
-        : `<div class="pair"><small>URL de pareamento</small><span class="muted">${i.pairing_note || 'ainda não gerada'}</span></div>`}
-      ${i.error ? `<p style="color:#fca5a5">⚠ ${i.error}</p>` : ''}
-      <div class="actions">
-        ${i.status === 'running' ? `<button class="warn" data-act="pause" data-id="${i.id}">Pausar</button>` : ''}
-        ${i.status === 'paused' ? `<button class="ok" data-act="resume" data-id="${i.id}">Retomar</button>` : ''}
-        ${i.status !== 'deleted' ? `<button class="danger" data-act="delete" data-id="${i.id}">Remover</button>` : ''}
-      </div>
-    </div>`).join('') : '<p class="muted">Nenhuma instância encontrada.</p>';
+    (!q || (i.tenant + ' ' + i.id + ' ' + i.status + ' ' + i.plan + ' ' + i.container_name).toLowerCase().includes(q)));
+  $('#countChip').textContent = list.length + ' de ' + instances.length + ' instância(s)';
+  if (!list.length) {
+    $('#list').innerHTML = '<div class="empty"><b>' + (instances.length ? 'Nada bateu com a busca.' : 'Nenhuma instância ainda.') + '</b>' +
+      (instances.length ? 'Ajuste a busca ou o filtro de status.' : 'Crie a primeira instância no formulário acima — o container sobe sozinho e o pareamento aparece aqui.') + '</div>';
+    return;
+  }
+  $('#list').innerHTML = '<div class="grid">' + list.map(i =>
+    '<article class="inst">' +
+    '<div class="inst-head"><h3>' + esc(i.tenant) + '</h3>' + badge(i.status) + '<span class="plan">' + esc(i.plan) + '</span></div>' +
+    '<div class="meta">' +
+    '<div>id <b class="mono">' + esc(i.id) + '</b></div>' +
+    '<div>container <b class="mono">' + esc(i.container_name) + '</b></div>' +
+    '<div>porta <b>' + esc(i.host_port) + '</b></div>' +
+    '<div>criada em <b>' + esc(fmtDate(i.created_at)) + '</b></div>' +
+    '</div>' +
+    '<div class="kv"><span class="k">Endpoint</span><a class="mono" href="' + esc(i.endpoint) + '" target="_blank" rel="noopener">' + esc(i.endpoint) + '</a></div>' +
+    pairBlock(i) +
+    (i.error ? '<div class="errbox">⚠ ' + esc(i.error) + '</div>' : '') +
+    '<div class="actions">' +
+    (i.status === 'running' ? '<button class="warn sm" data-act="pause" data-id="' + esc(i.id) + '">⏸ Pausar</button>' : '') +
+    (i.status === 'paused' ? '<button class="ok sm" data-act="resume" data-id="' + esc(i.id) + '">▶ Retomar</button>' : '') +
+    (i.status === 'error' ? '<button class="ghost sm" data-act="refresh" data-id="' + esc(i.id) + '">↻ Verificar de novo</button>' : '') +
+    (i.status !== 'deleted' ? '<button class="danger sm" data-act="delete" data-id="' + esc(i.id) + '">🗑 Remover</button>' : '') +
+    '</div></article>'
+  ).join('') + '</div>';
 }
+
+/* ---------- eventos ---------- */
 document.addEventListener('click', async e => {
-  const b = e.target.closest('[data-act]'); if (!b) return;
+  const cp = e.target.closest('[data-copy-text]');
+  if (cp) { copyText(cp.getAttribute('data-copy-text'), cp.getAttribute('data-copy-label')); return; }
+  const ca = e.target.closest('[data-copy-access]');
+  if (ca) {
+    const inst = instances.find(x => x.id === ca.getAttribute('data-copy-access'));
+    if (inst) copyText('OpenMausBot — ' + inst.tenant + '\nEndpoint: ' + inst.endpoint + '\nCódigo de pareamento: ' + (inst.pairing_code || '—') + '\nURL de pareamento: ' + (inst.pairing_url || '—'), 'Dados de acesso copiados.');
+    return;
+  }
+  const cb = e.target.closest('[data-copy]');
+  if (cb) { copyText(cb.getAttribute('data-copy'), 'Exemplo copiado.'); return; }
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
   const id = b.dataset.id, act = b.dataset.act;
-  if (act === 'delete' && !confirm('Remover esta instância? O container e o volume de dados serão apagados.')) return;
+  const inst = instances.find(x => x.id === id);
+  if (act === 'delete') { if (inst) confirmDelete(inst); return; }
+  if (act === 'refresh') { await load(); return; }
   b.disabled = true;
+  const old = b.textContent; b.textContent = '…';
   try {
-    if (act === 'delete') await api('/v1/instances/' + id, { method: 'DELETE' });
-    else await api('/v1/instances/' + id + '/' + act, { method: 'POST' });
-    showMsg('Ação executada.', true); await load();
-  } catch(err) { showMsg('Falhou: ' + err.message); b.disabled = false; }
+    await api('/v1/instances/' + id + '/' + act, { method: 'POST' });
+    toast(act === 'pause' ? 'Instância pausada' : 'Instância retomada', inst ? inst.tenant + ' — status atualizado.' : '', 'ok');
+    await load();
+  } catch (err) { toast('Falhou', err.message, 'err'); b.disabled = false; b.textContent = old; }
 });
+
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  t.classList.add('active');
+  $('#tab-instances').classList.toggle('hidden', t.dataset.tab !== 'instances');
+  $('#tab-api').classList.toggle('hidden', t.dataset.tab !== 'api');
+  if (t.dataset.tab === 'api') window.scrollTo({ top: 0, behavior: 'smooth' });
+}));
+
 $('#createForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Subindo container… (pode levar 1–2 min)';
+  const btn = $('#createBtn'); btn.disabled = true; btn.textContent = 'Subindo container… (pode levar 1–2 min)';
   try {
-    const d = await api('/v1/instances', { method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ tenant: $('#tenant').value.trim(), plan: $('#plan').value }) });
-    showMsg(d.warning ? 'Instância criada com aviso: ' + d.warning : 'Instância criada! URL de pareamento: ' + (d.access.pairing_url || 'a gerar — veja na lista.'), !d.warning);
-    $('#tenant').value = ''; await load();
-  } catch(err) { showMsg('Falhou: ' + err.message); }
+    const d = await api('/v1/instances', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tenant: $('#tenant').value.trim().toLowerCase(), plan: $('#plan').value }) });
+    if (d.warning) toast('Criada com aviso', d.warning, 'err');
+    else toast('Instância criada', 'Pareamento: ' + (d.access && d.access.pairing_url ? d.access.pairing_url : 'a gerar — veja na lista.'), 'ok');
+    $('#tenant').value = '';
+    await load();
+  } catch (err) { toast('Falhou ao criar', err.message, 'err'); }
   btn.disabled = false; btn.textContent = 'Criar e subir container';
 });
+
 $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault();
+  const btn = $('#loginBtn'); btn.disabled = true; btn.textContent = 'Entrando…';
+  $('#loginErr').textContent = '';
   try {
-    const d = await api('/api/login', { method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ username: $('#lu').value, password: $('#lp').value }) });
+    const d = await api('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: $('#lu').value.trim(), password: $('#lp').value }) });
     startApp(d.user);
-  } catch(err) { $('#loginErr').textContent = err.message; }
+  } catch (err) { $('#loginErr').textContent = err.message; btn.disabled = false; btn.textContent = 'Entrar no painel'; }
 });
-$('#btnLogout').addEventListener('click', async () => { await api('/api/logout', { method: 'POST' }); location.reload(); });
-$('#btnPass').addEventListener('click', async () => {
-  const oldP = prompt('Senha atual:'); if (oldP === null) return;
-  const newP = prompt('Senha nova (mín. 8 caracteres):'); if (newP === null) return;
-  try { await api('/api/change-password', { method: 'POST', headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({ old_password: oldP, new_password: newP }) }); showMsg('Senha alterada.', true); }
-  catch(err) { showMsg('Falhou: ' + err.message); }
-});
-$('#btnRefresh').addEventListener('click', load);
+
+$('#btnLogout').addEventListener('click', async () => { try { await api('/api/logout', { method: 'POST' }); } catch {} location.reload(); });
+$('#btnPass').addEventListener('click', changePasswordModal);
+$('#btnRefresh').addEventListener('click', () => load());
 $('#search').addEventListener('input', render);
 $('#filter').addEventListener('change', render);
-function startApp(user) {
-  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
-  $('#who').textContent = 'logado como ' + user;
-  load(); setInterval(load, 15000);
-}
+
 (async () => {
   const user = await checkAuth();
-  if (user) startApp(user); else $('#login').classList.remove('hidden');
+  if (user) startApp(user);
+  else $('#loginView').classList.remove('hidden');
 })();
 </script>
 </body>
