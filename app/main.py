@@ -7,7 +7,7 @@ from dotenv import load_dotenv
 
 load_dotenv()  # carrega .env na raiz do projeto
 
-from app.api import instances, channels, webhooks, health
+from app.api import instances, channels, webhooks, health, bot_messages
 from app.core.omniroute import OmniRouteClient
 from app.core.docker_mgr import DockerManager
 from app.core.supabase_log import SupabaseLogger
@@ -90,3 +90,4 @@ app.include_router(health.router)
 app.include_router(instances.router)
 app.include_router(channels.router)
 app.include_router(webhooks.router)
+app.include_router(bot_messages.router)
