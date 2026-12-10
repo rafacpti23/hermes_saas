@@ -1,0 +1,104 @@
+#!/bin/bash
+# fake-docker — simula o subconjunto do CLI Docker que o orquestrador usa.
+# SÓ PARA TESTE nesta VM, onde containers reais não sobem (a VM bloqueia
+# syscalls de init do container — ver TESTE.md § 3).
+# Em vez de um container de verdade, sobe um processo Python (fake-harness.py)
+# na porta do host, que responde /api/health como o harness do OpenMausBot.
+#
+# Comandos suportados: info, run, inspect, pause, unpause, rm, volume rm,
+# exec <nome> openmausbot pair, ps
+set -u
+STATE_DIR="${FAKE_DOCKER_STATE:-/tmp/fake-docker-state}"
+HARNESS="$(dirname "$0")/fake-harness.py"
+mkdir -p "$STATE_DIR"
+
+cmd="${1:-}"; shift || true
+
+case "$cmd" in
+  info)
+    echo "Server Version: 27.3.1-fake"
+    exit 0
+    ;;
+  run)
+    name=""; port=""; image=""
+    prev=""
+    for a in "$@"; do
+      case "$prev" in
+        --name) name="$a" ;;
+        -p) port="${a##*:}"; port="${port%%:*}" ;; # 127.0.0.1:9100:8799 -> 9100
+      esac
+      case "$a" in
+        --name|-p) prev="$a" ;;
+        *) prev=""; image="$a" ;;
+      esac
+    done
+    # extrai a porta do host do -p 127.0.0.1:PORT:CONTAINER
+    for a in "$@"; do
+      case "$a" in
+        127.0.0.1:*) port="$(echo "$a" | cut -d: -f2)" ;;
+      esac
+    done
+    if [ -z "$name" ] || [ -z "$port" ]; then echo "fake-docker: faltou --name ou -p" >&2; exit 1; fi
+    nohup python3 "$HARNESS" "$port" > "$STATE_DIR/$name.log" 2>&1 &
+    pid=$!
+    cid="fake$(date +%s%N | cut -c1-12)"
+    printf '%s\n%s\n%s\nrunning\n' "$cid" "$port" "$pid" > "$STATE_DIR/$name"
+    echo "$cid"
+    ;;
+  inspect)
+    # uso: inspect --format {{.State.Status}} <nome>
+    name="${@: -1}"
+    if [ -f "$STATE_DIR/$name" ]; then
+      sed -n '4p' "$STATE_DIR/$name"
+    else
+      echo "Error: No such container: $name" >&2; exit 1
+    fi
+    ;;
+  pause)
+    name="$1"
+    if [ -f "$STATE_DIR/$name" ]; then
+      pid="$(sed -n '3p' "$STATE_DIR/$name")"
+      kill -STOP "$pid" 2>/dev/null || true
+      sed -i '4s/.*/paused/' "$STATE_DIR/$name"
+      echo "$name"
+    else echo "Error: No such container: $name" >&2; exit 1; fi
+    ;;
+  unpause)
+    name="$1"
+    if [ -f "$STATE_DIR/$name" ]; then
+      pid="$(sed -n '3p' "$STATE_DIR/$name")"
+      kill -CONT "$pid" 2>/dev/null || true
+      sed -i '4s/.*/running/' "$STATE_DIR/$name"
+      echo "$name"
+    else echo "Error: No such container: $name" >&2; exit 1; fi
+    ;;
+  rm)
+    # rm -f <nome>
+    name="${@: -1}"
+    if [ -f "$STATE_DIR/$name" ]; then
+      pid="$(sed -n '3p' "$STATE_DIR/$name")"
+      kill "$pid" 2>/dev/null || true
+      rm -f "$STATE_DIR/$name"
+      echo "$name"
+    fi
+    ;;
+  volume)
+    # volume rm <nome> — sempre ok no fake
+    exit 0
+    ;;
+  exec)
+    # exec <nome> openmausbot pair
+    name="$1"; shift
+    if [ -f "$STATE_DIR/$name" ]; then
+      port="$(sed -n '2p' "$STATE_DIR/$name")"
+      echo "Pair this server: http://localhost:${port}/pair#code=mbx-fake-test-123"
+      echo "Ou abra no app OpenMausBot: + -> Connect to a server"
+    else echo "Error: No such container: $name" >&2; exit 1; fi
+    ;;
+  ps)
+    for f in "$STATE_DIR"/*; do [ -f "$f" ] || continue; echo "$(basename "$f") $(sed -n '4p' "$f")"; done
+    ;;
+  *)
+    echo "fake-docker: comando não suportado: $cmd" >&2; exit 1
+    ;;
+esac

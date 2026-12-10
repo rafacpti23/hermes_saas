@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenMausBot Cloud — Painel Admin</title>
+<style>
+  :root { --bg:#0f172a; --card:#1e293b; --card2:#273449; --text:#f1f5f9; --muted:#94a3b8;
+    --accent:#38bdf8; --green:#22c55e; --yellow:#eab308; --red:#ef4444; --border:#334155; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; justify-content:space-between; align-items:center; padding:16px 24px; border-bottom:1px solid var(--border); flex-wrap:wrap; gap:12px; }
+  header h1 { font-size:20px; margin:0; }
+  header h1 span { color:var(--accent); }
+  .wrap { max-width:1100px; margin:0 auto; padding:24px; }
+  .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:20px; }
+  .stats { display:flex; gap:12px; flex-wrap:wrap; }
+  .stat { flex:1; min-width:120px; background:var(--card2); border-radius:10px; padding:14px; }
+  .stat b { font-size:26px; display:block; }
+  .stat span { color:var(--muted); font-size:13px; }
+  input, select, button { font:inherit; }
+  input, select { background:var(--bg); color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+  button { background:var(--accent); color:#082f49; border:0; border-radius:8px; padding:10px 16px; font-weight:600; cursor:pointer; }
+  button.ghost { background:transparent; color:var(--text); border:1px solid var(--border); }
+  button.danger { background:var(--red); color:#fff; }
+  button.warn { background:var(--yellow); color:#422006; }
+  button.ok { background:var(--green); color:#052e16; }
+  button:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .grow { flex:1; min-width:180px; }
+  .inst { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px 20px; margin-bottom:14px; }
+  .inst h3 { margin:0 0 4px; font-size:17px; }
+  .inst .meta { color:var(--muted); font-size:13px; margin-bottom:10px; }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; text-transform:uppercase; }
+  .badge.running { background:#14532d; color:#86efac; }
+  .badge.paused { background:#422006; color:#fde047; }
+  .badge.error, .badge.deleted { background:#450a0a; color:#fca5a5; }
+  .badge.creating { background:#1e3a5f; color:#7dd3fc; }
+  .pair { background:var(--bg); border:1px dashed var(--accent); border-radius:8px; padding:10px 12px; margin:10px 0; word-break:break-all; font-size:14px; }
+  .pair small { color:var(--muted); display:block; margin-bottom:4px; }
+  .mono { font-family:ui-monospace,Menlo,monospace; font-size:13px; }
+  .actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:12px; }
+  #msg { padding:10px 14px; border-radius:8px; margin-bottom:16px; display:none; }
+  #msg.err { display:block; background:#450a0a; color:#fecaca; }
+  #msg.ok { display:block; background:#14532d; color:#bbf7d0; }
+  #login { max-width:380px; margin:80px auto; }
+  #login input { width:100%; margin-bottom:10px; }
+  #login button { width:100%; }
+  .hidden { display:none !important; }
+  .muted { color:var(--muted); font-size:13px; }
+</style>
+</head>
+<body>
+<div id="login" class="card hidden">
+  <div class="row"><img src="https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/build/icon.svg" alt="OpenMausBot" style="height:48px;width:48px;border-radius:10px"><h2 style="margin:0">OpenMausBot Cloud</h2></div>
+  <p class="muted">Painel administrativo — faça login para continuar.</p>
+  <form id="loginForm">
+    <input id="lu" placeholder="Usuário" autocomplete="username" required>
+    <input id="lp" type="password" placeholder="Senha" autocomplete="current-password" required>
+    <button type="submit">Entrar</button>
+  </form>
+  <p id="loginErr" class="muted" style="color:#fca5a5"></p>
+  <p class="muted">Usuário inicial: definido por ADMIN_USER / ADMIN_PASSWORD no ambiente.</p>
+</div>
+
+<div id="app" class="hidden">
+  <header>
+    <h1><img src="https://raw.githubusercontent.com/milind-soni/OpenMausBot/main/build/icon.svg" alt="OpenMausBot" style="height:32px;width:32px;vertical-align:-7px;border-radius:8px"> OpenMausBot <span>Cloud</span> — Painel Admin</h1>
+    <div class="row">
+      <span id="who" class="muted"></span>
+      <button class="ghost" id="btnPass">Trocar senha</button>
+      <button class="ghost" id="btnLogout">Sair</button>
+    </div>
+  </header>
+  <div class="wrap">
+    <div id="msg"></div>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="card">
+      <h3 style="margin-top:0">Criar instância</h3>
+      <form id="createForm" class="row">
+        <input id="tenant" class="grow" placeholder="tenant — ex: cliente-acme" pattern="[a-z0-9][a-z0-9\-]{2,40}" required>
+        <select id="plan">
+          <option value="free">free</option>
+          <option value="pro" selected>pro</option>
+          <option value="business">business</option>
+        </select>
+        <button type="submit">Criar e subir container</button>
+      </form>
+      <p class="muted">Criar sobe 1 container OpenMausBot e devolve endpoint + URL de pareamento. A criação pode levar 1–2 minutos na primeira vez (o harness precisa subir).</p>
+    </div>
+
+    <div class="row" style="margin-bottom:14px">
+      <input id="search" class="grow" placeholder="Buscar por tenant, id ou status…">
+      <select id="filter">
+        <option value="">Todos os status</option>
+        <option value="running">Rodando</option>
+        <option value="paused">Pausada</option>
+        <option value="creating">Criando</option>
+        <option value="error">Com erro</option>
+        <option value="deleted">Removida</option>
+      </select>
+      <button class="ghost" id="btnRefresh">Atualizar</button>
+    </div>
+
+    <div id="list"></div>
+    <p class="muted">Os dados de acesso de cada instância (endpoint + URL de pareamento) são os que a Papi vai repassar ao cliente final via API. Nada aqui é billing — isso fica para depois.</p>
+  </div>
+</div>
+
+<script>
+let instances = [];
+const $ = s => document.querySelector(s);
+function showMsg(text, ok) { const m = $('#msg'); m.textContent = text; m.className = ok ? 'ok' : 'err'; setTimeout(()=>{ m.className=''; m.textContent=''; }, 6000); }
+async function api(path, opts={}) {
+  const r = await fetch(path, opts);
+  const t = await r.json().catch(()=>({}));
+  if (!r.ok) throw new Error(t.error || ('HTTP ' + r.status));
+  return t;
+}
+async function checkAuth() {
+  try { const me = await api('/api/me'); return me.user; } catch { return null; }
+}
+async function load() {
+  try {
+    const d = await api('/v1/instances');
+    instances = d.instances || [];
+    render();
+  } catch(e) { showMsg('Não consegui carregar as instâncias: ' + e.message); }
+}
+function badge(s) { return `<span class="badge ${s}">${s === 'running' ? 'rodando' : s === 'paused' ? 'pausada' : s === 'creating' ? 'criando' : s === 'deleted' ? 'removida' : 'erro'}</span>`; }
+function render() {
+  const q = ($('#search').value || '').toLowerCase();
+  const f = $('#filter').value;
+  const counts = { running:0, paused:0, error:0, creating:0, deleted:0 };
+  instances.forEach(i => { if (counts[i.status] !== undefined) counts[i.status]++; });
+  $('#stats').innerHTML =
+    `<div class="stat"><b>${instances.length}</b><span>instâncias</span></div>` +
+    `<div class="stat"><b>${counts.running}</b><span>rodando</span></div>` +
+    `<div class="stat"><b>${counts.paused}</b><span>pausadas</span></div>` +
+    `<div class="stat"><b>${counts.error}</b><span>com erro</span></div>` +
+    `<div class="stat"><b>${counts.creating}</b><span>criando</span></div>`;
+  const list = instances.filter(i =>
+    (!f || i.status === f) &&
+    (!q || (i.tenant + ' ' + i.id + ' ' + i.status + ' ' + i.plan).toLowerCase().includes(q)));
+  $('#list').innerHTML = list.length ? list.map(i => `
+    <div class="inst">
+      <div class="row"><h3>${i.tenant}</h3> ${badge(i.status)} <span class="muted">plano ${i.plan}</span></div>
+      <div class="meta">id <span class="mono">${i.id}</span> · container <span class="mono">${i.container_name}</span> · porta ${i.host_port} · criada em ${new Date(i.created_at).toLocaleString('pt-BR')}</div>
+      <div>Endpoint: <a class="mono" href="${i.endpoint}" target="_blank" rel="noopener">${i.endpoint}</a></div>
+      ${i.pairing_url ? `<div class="pair">
+        <small>🔗 Pareamento OpenMausBot — código de uso único, expira em 10 min (docs.openmausbot.com)</small>
+        <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start">
+          <div style="flex:1;min-width:220px">
+            ${i.pairing_code ? `<div style="margin-bottom:8px">Código: <b class="mono" style="font-size:18px;letter-spacing:1px">${i.pairing_code}</b> <button class="ghost" style="padding:4px 10px" onclick="navigator.clipboard.writeText('${i.pairing_code}'); this.textContent='Copiado!'; setTimeout(()=>this.textContent='Copiar código',1500)">Copiar código</button></div>` : ''}
+            <div>Link: <span class="mono">${i.pairing_url}</span></div>
+            <button class="ghost" style="margin-top:8px" onclick="navigator.clipboard.writeText('${i.pairing_url}'); this.textContent='Copiado!'; setTimeout(()=>this.textContent='Copiar URL',1500)">Copiar URL</button>
+            <div class="muted" style="margin-top:8px">Escaneie o QR no app MausBot, ou abra o link no navegador e clique em Connect. ${i.pairing_note || ''}</div>
+          </div>
+          <div style="text-align:center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(i.pairing_url)}" alt="QR de pareamento" style="width:180px;height:180px;background:#fff;border-radius:8px;padding:6px"><div class="muted">QR de pareamento</div></div>
+        </div>
+      </div>`
+        : `<div class="pair"><small>URL de pareamento</small><span class="muted">${i.pairing_note || 'ainda não gerada'}</span></div>`}
+      ${i.error ? `<p style="color:#fca5a5">⚠ ${i.error}</p>` : ''}
+      <div class="actions">
+        ${i.status === 'running' ? `<button class="warn" data-act="pause" data-id="${i.id}">Pausar</button>` : ''}
+        ${i.status === 'paused' ? `<button class="ok" data-act="resume" data-id="${i.id}">Retomar</button>` : ''}
+        ${i.status !== 'deleted' ? `<button class="danger" data-act="delete" data-id="${i.id}">Remover</button>` : ''}
+      </div>
+    </div>`).join('') : '<p class="muted">Nenhuma instância encontrada.</p>';
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const id = b.dataset.id, act = b.dataset.act;
+  if (act === 'delete' && !confirm('Remover esta instância? O container e o volume de dados serão apagados.')) return;
+  b.disabled = true;
+  try {
+    if (act === 'delete') await api('/v1/instances/' + id, { method: 'DELETE' });
+    else await api('/v1/instances/' + id + '/' + act, { method: 'POST' });
+    showMsg('Ação executada.', true); await load();
+  } catch(err) { showMsg('Falhou: ' + err.message); b.disabled = false; }
+});
+$('#createForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button'); btn.disabled = true; btn.textContent = 'Subindo container… (pode levar 1–2 min)';
+  try {
+    const d = await api('/v1/instances', { method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ tenant: $('#tenant').value.trim(), plan: $('#plan').value }) });
+    showMsg(d.warning ? 'Instância criada com aviso: ' + d.warning : 'Instância criada! URL de pareamento: ' + (d.access.pairing_url || 'a gerar — veja na lista.'), !d.warning);
+    $('#tenant').value = ''; await load();
+  } catch(err) { showMsg('Falhou: ' + err.message); }
+  btn.disabled = false; btn.textContent = 'Criar e subir container';
+});
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  try {
+    const d = await api('/api/login', { method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ username: $('#lu').value, password: $('#lp').value }) });
+    startApp(d.user);
+  } catch(err) { $('#loginErr').textContent = err.message; }
+});
+$('#btnLogout').addEventListener('click', async () => { await api('/api/logout', { method: 'POST' }); location.reload(); });
+$('#btnPass').addEventListener('click', async () => {
+  const oldP = prompt('Senha atual:'); if (oldP === null) return;
+  const newP = prompt('Senha nova (mín. 8 caracteres):'); if (newP === null) return;
+  try { await api('/api/change-password', { method: 'POST', headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ old_password: oldP, new_password: newP }) }); showMsg('Senha alterada.', true); }
+  catch(err) { showMsg('Falhou: ' + err.message); }
+});
+$('#btnRefresh').addEventListener('click', load);
+$('#search').addEventListener('input', render);
+$('#filter').addEventListener('change', render);
+function startApp(user) {
+  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+  $('#who').textContent = 'logado como ' + user;
+  load(); setInterval(load, 15000);
+}
+(async () => {
+  const user = await checkAuth();
+  if (user) startApp(user); else $('#login').classList.remove('hidden');
+})();
+</script>
+</body>
+</html>
