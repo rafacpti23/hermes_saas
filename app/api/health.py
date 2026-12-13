@@ -15,7 +15,7 @@ async def health(request: Request, _=Depends(require_master_key)):
     instances = docker.list_instances()
     return HealthResponse(
         status="ok",
-        orchestrator="papi-hermes-orchestrator",
+        orchestrator="p-maus-orchestrator",
         docker_ok=len(instances) >= 0,  # só conseguiu listar = ok
         omniroute_ok=omni_ok,
         instances_count=len(instances),
@@ -25,7 +25,7 @@ async def health(request: Request, _=Depends(require_master_key)):
 @router.get("/")
 async def root():
     return {
-        "service": "papi-hermes-orchestrator",
+        "service": "p-maus-orchestrator",
         "version": "0.1.0",
         "docs": "/docs",
     }
